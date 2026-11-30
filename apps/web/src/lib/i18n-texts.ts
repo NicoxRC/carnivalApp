@@ -41,6 +41,13 @@ const TEXTS = {
   "map.live": { es: "EN VIVO", en: "LIVE" },
   "map.meetingPoint": { es: "Punto de encuentro que te compartieron", en: "Meeting point shared with you" },
   "map.remove": { es: "Quitar", en: "Remove" },
+  "map.menu": { es: "Menú", en: "Menu" },
+  "map.provisionalTag": { es: "Trazado provisional", en: "Provisional route" },
+  "menu.layers": { es: "Qué ver en el mapa", en: "What to show on the map" },
+  "menu.language": { es: "Idioma", en: "Language" },
+  "menu.privacy": { es: "Qué datos usa la app", en: "What data the app uses" },
+  "eta.expand": { es: "Ver el detalle", en: "Show details" },
+  "eta.collapse": { es: "Ocultar el detalle", en: "Hide details" },
 
   "crowd.question": { es: "¿Ayudás a saber dónde hay gente?", en: "Help show where the crowds are?" },
   "crowd.explain": {
