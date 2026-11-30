@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Announcements } from "@/components/Announcements";
 import { EtaBar } from "@/components/EtaBar";
-import { Home } from "@/components/Home";
+import { Onboarding } from "@/components/Onboarding";
 import { MapMenu, type MenuLayer } from "@/components/MapMenu";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
@@ -212,9 +212,14 @@ export function MapScreen() {
   if (!homeSeen) {
     return (
       <div className="fixed inset-0 z-50">
-        <Home
-          onFollow={() => {
-            request();
+        <Onboarding
+          paradeName={state?.name ?? "Sigue el Desfile"}
+          onRequestLocation={request}
+          onFinish={(result) => {
+            // What was chosen becomes the map's starting point.
+            setLayers(new Set(LAYERS.filter((l) => result.layers.includes(l.id)).map((l) => l.id)));
+            setShowCrowd(result.crowd);
+            if (result.location === "manual") setMarking(true);
             markHomeSeen();
           }}
           onSkip={markHomeSeen}

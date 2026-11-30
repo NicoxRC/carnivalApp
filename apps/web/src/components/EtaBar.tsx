@@ -162,6 +162,7 @@ export function EtaBar({
     eta,
     t("alert.title", { name: state?.name ?? "" }),
     (n) => t("alert.body", { n }),
+    userMetres,
   );
   const canNotify =
     userMetres !== null && (eta.kind === "arriving" || eta.kind === "stopped" || eta.kind === "no_signal");

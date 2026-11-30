@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { requestApi } from "@/lib/api/client";
 import { parsePushStatus } from "@/lib/api/photos";
 import type { Eta } from "@/lib/eta";
+import { takeWantedAlert } from "@/lib/onboarding";
 
 export type AlertState =
   | { mode: "off" }
@@ -46,7 +47,13 @@ async function subscribePush(metres: number, thresholdMin: number): Promise<bool
   }
 }
 
-export function useProximityAlert(eta: Eta, title: string, body: (min: number) => string) {
+export function useProximityAlert(
+  eta: Eta,
+  title: string,
+  body: (min: number) => string,
+  /** Where the user is on the course. Lets an alert asked for in the onboarding be armed. */
+  userMetres: number | null = null,
+) {
   const [alert, setAlert] = useState<AlertState>({ mode: "off" });
   const bodyRef = useRef(body);
   bodyRef.current = body;
@@ -67,12 +74,12 @@ export function useProximityAlert(eta: Eta, title: string, body: (min: number) =
   }, []);
 
   const enable = useCallback(
-    async (metres: number) => {
+    async (metres: number, thresholdMin: number = ALERT_THRESHOLD_MIN) => {
       if (!("Notification" in window)) return save({ mode: "denied" });
       const permission = await Notification.requestPermission();
       if (permission !== "granted") return save({ mode: "denied" });
-      const withPush = await subscribePush(metres, ALERT_THRESHOLD_MIN);
-      save({ mode: withPush ? "push" : "local", thresholdMin: ALERT_THRESHOLD_MIN });
+      const withPush = await subscribePush(metres, thresholdMin);
+      save({ mode: withPush ? "push" : "local", thresholdMin });
     },
     [save],
   );
@@ -91,6 +98,17 @@ export function useProximityAlert(eta: Eta, title: string, body: (min: number) =
       }
     } catch {}
   }, [save]);
+
+  // The onboarding may have left an alert wanted: arm it the first time it can be
+  // armed (the user is located and the parade is coming). It is forgotten as it is
+  // read, so it never arms twice.
+  const canArm =
+    userMetres !== null && (eta.kind === "arriving" || eta.kind === "stopped" || eta.kind === "no_signal");
+  useEffect(() => {
+    if (!canArm || userMetres === null || alert.mode !== "off") return;
+    const wanted = takeWantedAlert();
+    if (wanted) void enable(userMetres, wanted.minutes);
+  }, [canArm, userMetres, alert.mode, enable]);
 
   const minMin = eta.kind === "arriving" ? eta.minMin : null;
   const arrived = eta.kind === "here" || eta.kind === "passed";
