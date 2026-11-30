@@ -18,12 +18,20 @@ interface Props {
   userMetres: number | null;
   onRequestLocation: () => void;
   onPickPoint: () => void;
+  /** Whether the detail is shown. Only matters when `onToggle` is given. */
+  open?: boolean;
+  /**
+   * Makes the sheet collapsible: collapsed it shows only the headline and the
+   * connection line, so the map gets the room back. Without it, the sheet is
+   * always fully shown, as before.
+   */
+  onToggle?: () => void;
 }
 
 const kmh = (v: number) => v.toFixed(1).replace(".", ",");
 
-function Headline({ eta, t }: { eta: Eta; t: Translator }) {
-  const base = "text-[26px] leading-[1.12] font-extrabold tracking-[-0.3px] text-ink";
+function Headline({ eta, t, compact }: { eta: Eta; t: Translator; compact: boolean }) {
+  const base = `${compact ? "text-[21px]" : "text-[26px]"} leading-[1.12] font-extrabold tracking-[-0.3px] text-ink`;
 
   switch (eta.kind) {
     case "arriving":
@@ -137,12 +145,18 @@ export function EtaBar({
   userMetres,
   onRequestLocation,
   onPickPoint,
+  open = true,
+  onToggle,
 }: Props) {
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const head = state?.positions.head ?? null;
   const reference = head ? describePosition(head.metres, "it", t) : null;
   const needsLocation = eta.kind === "no_data" && eta.reason !== "no_report";
+  // While the location is missing, the sheet's buttons are the main thing to do:
+  // hiding them behind a tap would hide the way forward.
+  const collapsible = onToggle !== undefined && !needsLocation;
+  const expanded = !collapsible || open;
 
   const { alert, enable, disable } = useProximityAlert(
     eta,
@@ -170,17 +184,37 @@ export function EtaBar({
   };
 
   return (
-    <div className="rounded-t-[26px] bg-white px-5 pt-5 pb-4 shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.28)] lg:rounded-[26px] lg:border lg:border-line-2 lg:shadow-[0_12px_34px_-14px_rgba(0,0,0,0.34)]">
+    <div className={`rounded-t-[26px] bg-white px-5 ${expanded ? "pt-3 pb-4" : "pt-2.5 pb-3"} shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.28)] lg:rounded-[26px] lg:border lg:border-line-2 lg:shadow-[0_12px_34px_-14px_rgba(0,0,0,0.34)]`}>
       <div className="mx-auto max-w-lg">
-        <div aria-live="polite">
-          <Headline eta={eta} t={t} />
+        {collapsible && <div className="mx-auto mb-2 h-1 w-9 rounded-full bg-line-3" aria-hidden />}
+        <div className="flex items-start gap-2">
+          <div aria-live="polite" className="min-w-0 flex-1 pt-1">
+            <Headline eta={eta} t={t} compact={!expanded} />
+          </div>
+          {collapsible && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={expanded}
+              aria-label={t(expanded ? "eta.collapse" : "eta.expand")}
+              className="grid size-10 shrink-0 place-items-center"
+            >
+              <span className="grid size-8 place-items-center rounded-full bg-paper-2 text-ink-2">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={expanded ? "rotate-180" : ""}>
+                  <path d="M6 15l6-6 6 6" />
+                </svg>
+              </span>
+            </button>
+          )}
         </div>
 
-        <p className="mt-2 text-[15px] leading-snug text-ink-2">
-          <Detail eta={eta} t={t} />
-        </p>
+        {expanded && (
+          <p className="mt-2 text-[15px] leading-snug text-ink-2">
+            <Detail eta={eta} t={t} />
+          </p>
+        )}
 
-        {needsLocation && (
+        {expanded && needsLocation && (
           <div className="mt-4 flex gap-2">
             <button
               type="button"
@@ -199,7 +233,7 @@ export function EtaBar({
           </div>
         )}
 
-        {userMetres !== null && !needsLocation && (
+        {expanded && userMetres !== null && !needsLocation && (
           <div className="mt-3.5 flex flex-wrap items-center gap-2">
             {canNotify && alert.mode === "off" && (
               <button
@@ -237,8 +271,14 @@ export function EtaBar({
           </div>
         )}
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line pt-3 text-[13px] text-ink-3">
-          <span className={`inline-flex items-center gap-1.5 font-bold ${CONNECTION_COLOR[connection]}`}>
+        <div
+          className={`flex items-center gap-x-2 text-[13px] text-ink-3 ${
+            expanded
+              ? "mt-3.5 flex-wrap gap-y-1 border-t border-line pt-3"
+              : "mt-1.5 flex-nowrap overflow-hidden whitespace-nowrap"
+          }`}
+        >
+          <span className={`inline-flex shrink-0 items-center gap-1.5 font-bold ${CONNECTION_COLOR[connection]}`}>
             <span className={`size-2 rounded-full ${CONNECTION_DOT[connection]}`} aria-hidden />
             {t(`eta.connection.${connection}`)}
           </span>
@@ -247,13 +287,13 @@ export function EtaBar({
           </span>
           {head ? (
             <>
-              <span>{t("eta.lastReport", { ago: timeAgo(head.ts, now, t), time: shortTime(head.ts) })}</span>
+              <span className="min-w-0 truncate">{t("eta.lastReport", { ago: timeAgo(head.ts, now, t), time: shortTime(head.ts) })}</span>
               {reference?.phrase && (
                 <>
                   <span className="text-line-3" aria-hidden>
                     ·
                   </span>
-                  <span className="truncate font-semibold text-ink-2">{reference.phrase}</span>
+                  <span className="min-w-0 truncate font-semibold text-ink-2">{reference.phrase}</span>
                 </>
               )}
             </>

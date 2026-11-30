@@ -1,5 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { EtaBar } from "@/components/EtaBar";
 import type { Eta } from "@/lib/eta";
@@ -29,7 +29,7 @@ const CASES: [Eta, string, string][] = [
   [{ kind: "no_data", reason: "no_report" }, "El desfile todavía no arranca", "The parade hasn't started yet"],
 ];
 
-function show(eta: Eta) {
+function show(eta: Eta, extra: Partial<Parameters<typeof EtaBar>[0]> = {}) {
   return render(
     <EtaBar
       eta={eta}
@@ -39,6 +39,7 @@ function show(eta: Eta) {
       userMetres={eta.kind === "no_data" ? null : 1000}
       onRequestLocation={() => undefined}
       onPickPoint={() => undefined}
+      {...extra}
     />,
   );
 }
@@ -68,5 +69,43 @@ describe("EtaBar", () => {
     unmount();
     show({ kind: "no_data", reason: "no_report" });
     expect(screen.queryByRole("button", { name: "Usar mi ubicación" })).toBeNull();
+  });
+
+  it("collapses to the headline when it can be toggled and is closed", () => {
+    act(() => setLanguage("es"));
+    const onToggle = vi.fn();
+    show(CASES[0][0], { open: false, onToggle });
+
+    expect(screen.getByText("20–35 min")).toBeTruthy();
+    expect(screen.queryByText(/Va a 2,1 km/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Compartir mi punto" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver el detalle" }));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the detail and the actions when open, with a button to hide them", () => {
+    act(() => setLanguage("es"));
+    show(CASES[0][0], { open: true, onToggle: () => undefined });
+
+    expect(screen.getByText(/Va a 2,1 km/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Compartir mi punto" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ocultar el detalle" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("never collapses while the location is missing: its buttons are the way forward", () => {
+    act(() => setLanguage("es"));
+    show({ kind: "no_data", reason: "no_location" }, { open: false, onToggle: () => undefined });
+
+    expect(screen.getByRole("button", { name: "Usar mi ubicación" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ver el detalle" })).toBeNull();
+  });
+
+  it("stays fully shown when nobody can toggle it", () => {
+    act(() => setLanguage("es"));
+    show(CASES[0][0]);
+
+    expect(screen.getByText(/Va a 2,1 km/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ver el detalle" })).toBeNull();
   });
 });

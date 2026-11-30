@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Announcements } from "@/components/Announcements";
 import { EtaBar } from "@/components/EtaBar";
 import { Home } from "@/components/Home";
+import { MapMenu, type MenuLayer } from "@/components/MapMenu";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
 import { isService } from "@/lib/businesses";
@@ -63,6 +64,9 @@ export function MapScreen() {
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [meetingM, setMeetingM] = useState<number | null>(null);
   const [offerDismissed, setOfferDismissed] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showProvisional, setShowProvisional] = useState(false);
+  const [etaOpen, setEtaOpen] = useState(false);
   const businesses = useBusinesses(true);
   const schedule = useSchedule();
 
@@ -72,6 +76,8 @@ export function MapScreen() {
     } catch {
       setHomeSeen(true);
     }
+    // On a wide screen the sheet is a card with room to spare: start it open.
+    if (window.matchMedia?.("(min-width: 1024px)").matches) setEtaOpen(true);
     const m = Number(new URLSearchParams(window.location.search).get("meet"));
     if (Number.isFinite(m) && m > 0 && m <= COURSE.lengthMetres) setMeetingM(m);
   }, []);
@@ -217,12 +223,14 @@ export function MapScreen() {
     );
   }
 
-  const chip = (isActive: boolean) =>
-    `pointer-events-auto flex h-[34px] shrink-0 items-center gap-1.5 rounded-[17px] px-3 text-[13px] font-bold ${
-      isActive
-        ? "bg-ink text-paper shadow-[0_4px_12px_-4px_rgba(0,0,0,0.35)]"
-        : "bg-white text-ink-2 shadow-[0_4px_12px_-6px_rgba(0,0,0,0.25)]"
-    }`;
+  const menuLayers: MenuLayer[] = LAYERS.filter((c) => c.id !== "servicio" || hasServices).map((c) => ({
+    id: c.id,
+    key: c.key,
+    color: c.color,
+    active: layers.has(c.id),
+  }));
+  // The dot is for "the parade is moving", not for "the parade is on the calendar".
+  const live = state?.state === "in_progress" && Boolean(state.positions.head);
   const card = "pointer-events-auto mx-auto max-w-lg lg:mx-0 lg:max-w-[420px]";
 
   return (
@@ -244,25 +252,74 @@ export function MapScreen() {
         meetingM={meetingM}
       />
 
-      <header className="pt-safe pointer-events-none relative z-10 px-3.5">
-        <div className="pointer-events-auto mx-auto flex max-w-lg items-center gap-2.5 rounded-[18px] bg-white px-4 py-3 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.28)] lg:mx-0 lg:max-w-md">
-          <span
-            className="grid size-[22px] shrink-0 place-items-center rounded-md bg-brand"
-            aria-hidden
-          >
-            <span className="size-[9px] rounded-full bg-paper" />
-          </span>
-          <h1 className="display-font truncate text-[17px] text-ink">
-            {state?.name ?? "Sigue el Desfile"}
-          </h1>
-          {state?.state === "in_progress" && (
-            <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-xs font-extrabold text-ok">
-              <span className="heartbeat size-2 rounded-full bg-ok" aria-hidden />
-              {t("map.live")}
+      <header className="pt-safe pointer-events-none relative z-20 px-3.5">
+        <div className="mx-auto flex max-w-lg items-center gap-2 lg:mx-0 lg:max-w-md">
+          <div className="pointer-events-auto flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-white px-3 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.28)]">
+            <span className="grid size-[22px] shrink-0 place-items-center rounded-md bg-brand" aria-hidden>
+              <span className="size-[9px] rounded-full bg-paper" />
             </span>
-          )}
+            <div className="min-w-0 flex-1 leading-tight">
+              <h1 className="display-font truncate text-[15px] text-ink">{state?.name ?? "Sigue el Desfile"}</h1>
+              {!COURSE.official && (
+                <button
+                  type="button"
+                  aria-expanded={showProvisional}
+                  onClick={() => setShowProvisional((v) => !v)}
+                  className="mt-0.5 flex items-center gap-1 text-[10.5px] font-bold text-warn-text"
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v6M12 7.5v.5" />
+                  </svg>
+                  {t("map.provisionalTag")}
+                </button>
+              )}
+            </div>
+            {live && <span role="img" aria-label={t("map.live")} title={t("map.live")} className="heartbeat size-2.5 shrink-0 rounded-full bg-ok" />}
+          </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+            className="pointer-events-auto flex h-[52px] shrink-0 items-center gap-1.5 rounded-[18px] bg-ink px-4 text-sm font-extrabold text-paper shadow-[0_8px_24px_-8px_rgba(0,0,0,0.28)] active:opacity-90"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            {t("map.menu")}
+          </button>
         </div>
       </header>
+
+      {menuOpen && (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 z-10 cursor-default"
+          />
+          <div className="absolute top-[calc(max(0.75rem,env(safe-area-inset-top))_+_60px)] right-3.5 z-20">
+            <MapMenu
+              layers={menuLayers}
+              crowdActive={showCrowd}
+              onToggleLayer={(id) => toggleLayer(id as LayerId)}
+              onToggleCrowd={() => setShowCrowd((v) => !v)}
+              onClose={() => setMenuOpen(false)}
+            />
+          </div>
+        </>
+      )}
+
+      {showProvisional && !COURSE.official && (
+        <div className="pointer-events-none relative z-10 mt-1.5 px-3.5">
+          <p className="pointer-events-auto mx-auto max-w-lg rounded-xl bg-white/95 px-3 py-2 text-[12px] font-semibold text-warn-text shadow-sm lg:mx-0 lg:max-w-md">
+            {t("map.provisional")}
+          </p>
+        </div>
+      )}
 
       {state && state.announcements.length > 0 && (
         <div className="pointer-events-none relative z-10 mt-2 px-3.5">
@@ -270,51 +327,6 @@ export function MapScreen() {
             <Announcements announcements={state.announcements} />
           </div>
         </div>
-      )}
-
-      <div className="pointer-events-none relative z-10 mt-2.5 flex gap-[7px] overflow-x-auto px-3 pb-1 lg:flex-wrap lg:overflow-visible lg:pl-3.5">
-        {LAYERS.filter((c) => c.id !== "servicio" || hasServices).map((c) => {
-          const isActive = layers.has(c.id);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => toggleLayer(c.id)}
-              aria-pressed={isActive}
-              className={chip(isActive)}
-            >
-              {c.id === "parade" ? (
-                <svg width="12" height="12" viewBox="0 0 24 24" fill={c.color} aria-hidden>
-                  <path d="M6 3l12 9-12 9z" />
-                </svg>
-              ) : (
-                <span className="size-2 rounded-full" style={{ background: c.color }} aria-hidden />
-              )}
-              {t(c.key)}
-            </button>
-          );
-        })}
-
-        <button
-          type="button"
-          onClick={() => setShowCrowd((v) => !v)}
-          aria-pressed={showCrowd}
-          className={chip(showCrowd)}
-        >
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-            <circle cx="9" cy="8" r="3" />
-            <circle cx="17" cy="9" r="2.2" />
-            <path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" />
-            <path d="M16 14c2.5 0 5 1.6 5 5" />
-          </svg>
-          {t("layer.crowd")}
-        </button>
-      </div>
-
-      {!COURSE.official && (
-        <p className="pointer-events-none relative z-10 mx-3 mt-1.5 self-start rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-warn-text shadow-sm">
-          {t("map.provisional")}
-        </p>
       )}
 
       {meetingM !== null && (
@@ -545,6 +557,8 @@ export function MapScreen() {
             }
             onRequestLocation={request}
             onPickPoint={() => setMarking(true)}
+            open={etaOpen}
+            onToggle={() => setEtaOpen((v) => !v)}
           />
         )}
       </div>
