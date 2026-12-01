@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { logInAccount, signUp } from "@/lib/account";
 import type { Account, Preferences } from "@/lib/api/accounts";
 import { ApiError } from "@/lib/api/client";
-import { useLanguage, type Translator } from "@/lib/i18n";
+import { setLanguage, useLanguage, type Translator } from "@/lib/i18n";
 import { normalizePhone } from "@/lib/phone";
 
 /** The backend's minimum (`MIN_PASSWORD_LENGTH`). */
@@ -120,6 +120,19 @@ export function AccountScreen({ initialMode, firstRun, preferences, onBack, onDo
           </button>
         ) : null}
         {firstRun ? <p className="text-[13px] font-bold text-ink-3">{t("acc.lastStep")}</p> : null}
+        <div className="absolute right-0 inline-flex rounded-[12px] bg-ink/[0.07] p-[3px]" role="group" aria-label={t("onb.language")}>
+          {(["es", "en"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={language === l}
+              onClick={() => setLanguage(l)}
+              className={`rounded-[9px] px-2.5 py-1.5 text-[12.5px] ${language === l ? "bg-white font-extrabold text-ink shadow-sm" : "font-bold text-ink-3"}`}
+            >
+              {l === "es" ? "ES" : "EN"}
+            </button>
+          ))}
+        </div>
       </div>
 
       <form onSubmit={send} noValidate className="flex flex-1 flex-col">

@@ -103,4 +103,14 @@ describe("AccountScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
     expect(input.type).toBe("text");
   });
+
+  it("changes the language right from the screen", () => {
+    show("login");
+    fireEvent.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByRole("heading", { name: "Good to see you again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Continue as a guest" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "ES" }));
+    expect(screen.getByRole("heading", { name: "Qué bueno verte de nuevo" })).toBeTruthy();
+  });
 });
