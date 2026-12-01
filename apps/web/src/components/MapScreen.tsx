@@ -4,9 +4,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Announcements } from "@/components/Announcements";
+import { AppIcon } from "@/components/Brand";
 import { EtaBar } from "@/components/EtaBar";
-import { Onboarding } from "@/components/Onboarding";
 import { MapMenu, type MenuLayer } from "@/components/MapMenu";
+import { Onboarding } from "@/components/Onboarding";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
 import { isService } from "@/lib/businesses";
@@ -29,10 +30,10 @@ const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
 });
 
 const LAYERS = [
-  { id: "parade", key: "layer.parade", color: "#ff6a1f" },
+  { id: "parade", key: "layer.parade", color: "#fd16ba" },
   { id: "business", key: "layer.businesses", color: "#2fa898" },
-  { id: "stage", key: "layer.stages", color: "#a06bff" },
-  { id: "servicio", key: "layer.services", color: "#1487cc" },
+  { id: "stage", key: "layer.stages", color: "#e43c2f" },
+  { id: "servicio", key: "layer.services", color: "#3b3a7a" },
 ] as const;
 
 type LayerId = (typeof LAYERS)[number]["id"];
@@ -213,7 +214,7 @@ export function MapScreen() {
     return (
       <div className="fixed inset-0 z-50">
         <Onboarding
-          paradeName={state?.name ?? "Sigue el Desfile"}
+          paradeName={state?.name ?? "Onde"}
           onRequestLocation={request}
           onFinish={(result) => {
             // What was chosen becomes the map's starting point.
@@ -260,11 +261,9 @@ export function MapScreen() {
       <header className="pt-safe pointer-events-none relative z-20 px-3.5">
         <div className="mx-auto flex max-w-lg items-center gap-2 lg:mx-0 lg:max-w-md">
           <div className="pointer-events-auto flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-[18px] bg-white px-3 shadow-[0_8px_24px_-8px_rgba(0,0,0,0.28)]">
-            <span className="grid size-[22px] shrink-0 place-items-center rounded-md bg-brand" aria-hidden>
-              <span className="size-[9px] rounded-full bg-paper" />
-            </span>
+            <AppIcon size={26} className="shrink-0" />
             <div className="min-w-0 flex-1 leading-tight">
-              <h1 className="display-font truncate text-[15px] text-ink">{state?.name ?? "Sigue el Desfile"}</h1>
+              <h1 className="display-font truncate text-[15px] text-ink">{state?.name ?? "Onde"}</h1>
               {!COURSE.official && (
                 <button
                   type="button"

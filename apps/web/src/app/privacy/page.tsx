@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const metadata = { title: "Qué datos usa la app · Sigue el Desfile" };
+export const metadata = { title: "Qué datos usa la app · Onde" };
 
 export default function Privacy() {
   const h2 = "display-font mt-7 text-[20px] text-ink";

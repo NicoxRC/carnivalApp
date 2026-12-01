@@ -1,7 +1,7 @@
 import { AdminPanel } from "@/components/admin/AdminPanel";
 
 export const metadata = {
-  title: "Administración · Sigue el Desfile",
+  title: "Administración · Onde",
   robots: { index: false, follow: false },
 };
 

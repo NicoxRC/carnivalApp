@@ -5,16 +5,16 @@ import { Navigation } from "@/components/Navigation";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 
 export const metadata: Metadata = {
-  title: "Sigue el Desfile",
+  title: "Onde",
   description:
     "Dónde va el desfile del Carnaval de Negros y Blancos, en vivo, y cuánto falta para que llegue a donde estás.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Sigue el Desfile" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Onde" },
   icons: { icon: "/icon.svg", apple: "/icon-180.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eceae2",
+  themeColor: "#ece0cc",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

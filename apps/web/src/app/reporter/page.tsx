@@ -1,7 +1,7 @@
 import { ReporterPanel } from "@/components/ReporterPanel";
 
 export const metadata = {
-  title: "Reporteros · Sigue el Desfile",
+  title: "Reporteros · Onde",
   robots: { index: false, follow: false },
 };
 

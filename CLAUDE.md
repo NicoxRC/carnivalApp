@@ -5,7 +5,7 @@ working contract: follow it.
 
 ## What it is
 
-**Sigue el Desfile**: an app to follow live the parades of the Carnaval de Negros y Blancos
+**Onde** (formerly *Sigue el Desfile*): an app to follow live the parades of the Carnaval de Negros y Blancos
 in Pasto. Today it is a PWA in Next.js 15 + React 19 + TypeScript + Tailwind 4 + MapLibre,
 with its backend in **FastAPI + PostgreSQL in `apps/backend/`**. The backend deploys on Railway
 and the web on Cloudflare, on every push to `trunk`; later comes an Expo app for the App Store and Play Store. The web has no

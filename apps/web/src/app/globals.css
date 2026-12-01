@@ -2,46 +2,46 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 @font-face {
-  font-family: "Alfa Slab One";
+  font-family: "Montserrat";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 900;
   font-display: swap;
-  src: url("/fonts/alfa-slab-one-latin.woff2") format("woff2");
+  src: url("/fonts/montserrat-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @theme {
-  --color-paper: #f4efe0;
-  --color-paper-2: #eceae2;
-  --color-paper-3: #f6f4ee;
+  --color-paper: #f4ebdd;
+  --color-paper-2: #ece0cc;
+  --color-paper-3: #f8f2e8;
   --color-white: #ffffff;
 
-  --color-ink: #141414;
-  --color-ink-2: #3f3f47;
-  --color-ink-3: #5c5c66;
-  --color-ink-4: #9a9aa4;
+  --color-ink: #161468;
+  --color-ink-2: #3b3a7a;
+  --color-ink-3: #5d5c86;
+  --color-ink-4: #8e8cb4;
 
-  --color-line: #eeece4;
-  --color-line-2: #e0ded5;
-  --color-line-3: #cbc9c0;
+  --color-line: #ece2d2;
+  --color-line-2: #e0d3bd;
+  --color-line-3: #cbbda5;
 
-  --color-head: #ff6a1f;
-  --color-middle: #ffc61a;
-  --color-tail: #a06bff;
-  --color-user: #2f9bff;
-  --color-brand: #1487cc;
+  --color-head: #fd16ba;
+  --color-middle: #fbb724;
+  --color-tail: #7e2364;
+  --color-user: #2b35de;
+  --color-brand: #2b35de;
   --color-ok: #0f8f5f;
 
-  --color-head-text: #c2470a;
+  --color-head-text: #b8008a;
   --color-warn-text: #8a5a00;
 
   --color-alert: #c0271b;
 
   --font-sans:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Alfa Slab One", Georgia, "Times New Roman", serif;
+    "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Montserrat", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 html,
@@ -59,8 +59,8 @@ body {
 
 .display-font {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 
 .pb-safe {
@@ -105,7 +105,7 @@ body {
   width: 38px;
   height: 38px;
   background: var(--color-head);
-  box-shadow: 0 4px 12px rgba(234, 90, 18, 0.45);
+  box-shadow: 0 4px 12px rgba(253, 22, 186, 0.45);
 }
 .marker--middle {
   width: 26px;
@@ -181,9 +181,9 @@ body {
   white-space: nowrap;
   letter-spacing: -0.1px;
   text-shadow:
-    0 0 3px #f4efe0,
-    0 0 3px #f4efe0,
-    0 0 6px #f4efe0;
+    0 0 3px #f4ebdd,
+    0 0 3px #f4ebdd,
+    0 0 6px #f4ebdd;
 }
 .waypoint--unnamed .waypoint__name {
   display: none;
@@ -255,4 +255,34 @@ body {
 
 .meeting-marker {
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* The Onde wordmark: the O is a ring with a dot, a location pin. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.wordmark-o {
+  position: relative;
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.03em;
+  vertical-align: -0.015em;
+  border: 0.17em solid currentColor;
+  border-radius: 50%;
+}
+.wordmark-o::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.21em;
+  height: 0.21em;
+  margin: -0.105em 0 0 -0.105em;
+  border-radius: 50%;
+  background: var(--color-middle);
 }

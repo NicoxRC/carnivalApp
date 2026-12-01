@@ -48,10 +48,10 @@ export interface MapPoint {
 
 const BUSINESS_COLOR = "#2fa898";
 
-const SERVICE_COLOR = "#1487cc";
+const SERVICE_COLOR = "#3b3a7a";
 
 const POINT_COLOR: Record<string, string> = {
-  stage: "#a06bff",
+  stage: "#e43c2f",
   toilet: SERVICE_COLOR,
   water: SERVICE_COLOR,
   first_aid: "#c0271b",
@@ -213,7 +213,7 @@ export default function ParadeMap({
         type: "line",
         source: "course",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#bdbbb2", "line-width": 9 },
+        paint: { "line-color": "#cdbb9c", "line-width": 9 },
       });
 
       m.addLayer({
@@ -221,7 +221,7 @@ export default function ParadeMap({
         type: "line",
         source: "stretch-ahead",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#141414", "line-width": 6, "line-dasharray": [0.5, 2] },
+        paint: { "line-color": "#161468", "line-width": 6, "line-dasharray": [0.5, 2] },
       });
 
       m.addLayer({
@@ -229,7 +229,7 @@ export default function ParadeMap({
         type: "line",
         source: "stretch-parade",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#ff6a1f", "line-width": 11 },
+        paint: { "line-color": "#fd16ba", "line-width": 11 },
       });
 
       ready.current = true;
@@ -468,7 +468,7 @@ export default function ParadeMap({
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", "Punto de encuentro");
     el.innerHTML =
-      '<svg width="34" height="34" viewBox="0 0 24 24" fill="#141414" stroke="#fff" stroke-width="1.4" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#ffc61a" stroke="none"/></svg>';
+      '<svg width="34" height="34" viewBox="0 0 24 24" fill="#161468" stroke="#fff" stroke-width="1.4" aria-hidden="true"><path d="M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fbb724" stroke="none"/></svg>';
     meetingMarker.current = new maplibregl.Marker({ element: el, anchor: "bottom" })
       .setLngLat([lng, lat])
       .addTo(m);

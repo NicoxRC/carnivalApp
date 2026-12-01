@@ -1,4 +1,4 @@
-# Sigue el Desfile
+# Onde
 
 Web app (PWA) to follow live the parades of the Carnaval de Negros y Blancos in Pasto,
 Colombia.
@@ -427,6 +427,11 @@ only recommends stretches KNOWN to be calm; one without data is not suggested.
 The interface comes from `design/Sigue el Desfile.dc.html`. What changed: the theme (from
 dark to high-contrast light paper), the typography (Alfa Slab One for headlines), the voice
 (Pasto Spanish with *voseo*) and the navigation (from 2 tabs to 4).
+
+**The brand is now Onde** (it was called *Sigue el Desfile*): indigo, sun yellow, magenta,
+electric blue and sand, Montserrat instead of Alfa Slab One, a wordmark whose O is a
+location pin, and a yellow app icon. The name, logo, colours, contrast rules, type and voice
+are in `design/BRAND.md`. The layout and the screens did not change.
 
 Decisions that had to be made because the design did not cover them or they could not be
 built as they were:

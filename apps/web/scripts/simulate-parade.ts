@@ -79,7 +79,7 @@ let failed = 0;
 let running = true;
 
 console.log(`
-Sigue el Desfile — simulator
+Onde — simulator
   course   : ${COURSE.name} (${(COURSE.lengthMetres / 1000).toFixed(2)} km)
   target   : ${endpoint} (the current parade)
   user     : ${opts.email}

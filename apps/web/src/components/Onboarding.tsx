@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { AppIcon, Wordmark } from "@/components/Brand";
 import { OnboardingDemo } from "@/components/OnboardingDemo";
 import { setLanguage, useLanguage, type TextKey } from "@/lib/i18n";
 import {
@@ -46,9 +47,9 @@ const INTEREST_VIEW: Record<Interest, { bg: string; icon: React.ReactNode }> = {
     ),
   },
   stage: {
-    bg: "#efe6ff",
+    bg: "#f6e6ee",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a06bff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e43c2f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M4 18V9l8-5 8 5v9z" />
       </svg>
     ),
@@ -123,7 +124,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
           fill="none"
           aria-hidden
         >
-          <g stroke="#4fa8dd" strokeWidth="18" strokeLinecap="round">
+          <g stroke="#3d48f0" strokeWidth="18" strokeLinecap="round">
             <line x1="30" y1="10" x2="150" y2="130" />
             <line x1="110" y1="-20" x2="170" y2="110" />
             <line x1="210" y1="-30" x2="210" y2="100" />
@@ -134,13 +135,12 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
 
         <div className="pt-safe relative flex flex-1 flex-col overflow-y-auto px-7 pb-8">
           <div className="flex flex-1 flex-col items-center justify-center pt-16 text-center">
-            <p className="text-xs font-extrabold tracking-[2.4px] text-[#bfe0f2] uppercase">{t("home.about")}</p>
-            <h1 ref={heading} tabIndex={-1} className="display-font mt-3.5 text-[54px] leading-[0.98] text-paper outline-none">
-              {t("home.title1")}
-              <br />
-              {t("home.title2")}
+            <p className="text-xs font-extrabold tracking-[2.4px] text-[#d4d7ff] uppercase">{t("home.about")}</p>
+            <AppIcon size={72} className="mt-4" />
+            <h1 ref={heading} tabIndex={-1} className="mt-4 text-[76px] text-white outline-none">
+              <Wordmark />
             </h1>
-            <p className="mt-4 max-w-[300px] text-[17px] leading-normal text-[#e4f1fa]">{t("home.text")}</p>
+            <p className="mt-4 max-w-[300px] text-[17px] leading-normal text-[#eef0ff]">{t("home.text")}</p>
 
             <div className="mt-6 inline-flex rounded-[14px] bg-white/15 p-1" role="group" aria-label={t("onb.language")}>
               {(["es", "en"] as const).map((l) => (
@@ -150,7 +150,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
                   aria-pressed={language === l}
                   onClick={() => setLanguage(l)}
                   className={`rounded-[10px] px-[18px] py-[9px] text-sm ${
-                    language === l ? "bg-paper font-extrabold text-ink" : "font-bold text-[#e4f1fa]"
+                    language === l ? "bg-paper font-extrabold text-ink" : "font-bold text-[#eef0ff]"
                   }`}
                 >
                   {l === "es" ? "Español" : "English"}
@@ -163,14 +163,14 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="flex h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-head text-[19px] font-extrabold text-white shadow-[0_12px_24px_-10px_rgba(234,90,18,0.7)] active:opacity-90"
+              className="flex h-[58px] w-full items-center justify-center gap-2.5 rounded-2xl bg-middle text-[19px] font-extrabold text-ink shadow-[0_12px_24px_-10px_rgba(22,20,104,0.5)] active:opacity-90"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                 <path d="M6 3l12 9-12 9z" />
               </svg>
               {t("onb.start")}
             </button>
-            <p className="mt-4 text-center text-[13px] text-[#cfe6f4]">
+            <p className="mt-4 text-center text-[13px] text-[#d4d7ff]">
               <Link href="/privacy" className="underline underline-offset-4">
                 {t("home.privacy")}
               </Link>
@@ -230,9 +230,9 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
             <p className={LEAD}>{t("onb.interests.text")}</p>
 
             <div className="mt-4 flex flex-col gap-[9px]">
-              <div className="flex min-h-[62px] items-center gap-[13px] rounded-[18px] border-[1.5px] border-ink bg-[#fbfaf6] px-3.5 py-2.5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fde6d8]" aria-hidden>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#ff6a1f">
+              <div className="flex min-h-[62px] items-center gap-[13px] rounded-[18px] border-[1.5px] border-ink bg-[#fbf7f0] px-3.5 py-2.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#ffd9f2]" aria-hidden>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="#fd16ba">
                     <path d="M6 3l12 9-12 9z" />
                   </svg>
                 </span>
@@ -254,7 +254,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
                     aria-pressed={on}
                     onClick={() => toggleInterest(i)}
                     className={`flex min-h-[62px] w-full items-center gap-[13px] rounded-[18px] border-[1.5px] px-3.5 py-2.5 text-left transition-colors ${
-                      on ? "border-ink bg-[#fbfaf6]" : "border-line-2 bg-white"
+                      on ? "border-ink bg-[#fbf7f0]" : "border-line-2 bg-white"
                     }`}
                   >
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: INTEREST_VIEW[i].bg }} aria-hidden>
@@ -284,10 +284,10 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
 
         {step === 3 && (
           <>
-            <div className="mt-4 grid size-[78px] place-items-center rounded-3xl bg-[#e2f0f9]" aria-hidden>
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1487cc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <div className="mt-4 grid size-[78px] place-items-center rounded-3xl bg-[#dfe1fb]" aria-hidden>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#2b35de" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z" />
-                <circle cx="12" cy="10" r="2.6" fill="#1487cc" />
+                <circle cx="12" cy="10" r="2.6" fill="#2b35de" />
               </svg>
             </div>
             <h2 ref={heading} tabIndex={-1} className={`${TITLE} outline-none`}>
@@ -395,7 +395,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
                 }}
                 className={PRIMARY}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6a1f" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fd16ba" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
                   <circle cx="12" cy="12" r="4" />
                   <line x1="12" y1="2" x2="12" y2="5" />
                   <line x1="12" y1="19" x2="12" y2="22" />

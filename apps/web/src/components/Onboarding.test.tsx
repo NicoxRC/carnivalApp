@@ -36,7 +36,7 @@ describe("Onboarding", () => {
 
   it("goes through the five screens, and back", () => {
     show();
-    expect(screen.getByRole("heading", { name: /Sigue el\s*Desfile/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Onde" })).toBeTruthy();
 
     click("Empezar");
     expect(screen.getByRole("heading", { name: "Probalo vos" })).toBeTruthy();
