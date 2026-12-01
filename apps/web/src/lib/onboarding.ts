@@ -138,7 +138,12 @@ export interface OnboardingResult {
   layers: string[];
   crowd: boolean;
   location: LocationChoice;
+  /** The alert asked for, `null` when switched off. Kept in the account if one is made. */
+  alertMinutes: AlertMinutes | null;
 }
+
+/** What skipping the onboarding leaves: the map with nothing extra. */
+export const SKIPPED_ONBOARDING: OnboardingResult = { layers: ["parade"], crowd: false, location: null, alertMinutes: null };
 
 /* ---------------------------------- Alerts ---------------------------------- */
 

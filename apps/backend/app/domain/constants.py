@@ -34,6 +34,9 @@ FULL_FROM = 0.66
 # Generous on purpose: mobile carriers put thousands of phones behind the
 # same IP, and a low cap would leave real people out.
 DEVICES_PER_IP_PER_HOUR = 300
+# Accounts one IP may create per hour. Generous: at the Carnival many phones
+# share the IP of a mobile carrier.
+SIGNUPS_PER_IP_PER_HOUR = 60
 
 # apps/web/src/lib/eta.ts · MIN_SPEED_MS
 # Parades stop a lot. Without this floor the ETA shoots off to infinity.

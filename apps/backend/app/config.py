@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr = Field(min_length=32)
 
     jwt_hours: int = Field(default=20, gt=0)
+    # The public's accounts: long, so nobody has to log in again every parade day.
+    account_jwt_days: int = Field(default=30, gt=0)
     # Comma-separated: https://a.co,https://b.co
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     environment: Literal["dev", "prod"] = "dev"

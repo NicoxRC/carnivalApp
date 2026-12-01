@@ -78,7 +78,7 @@ function Check({ size = 22 }: { size?: number }) {
 /**
  * The first-run flow: welcome, a practice you can drag, what to see first, where
  * to wait, and whether to be told when the parade is close. Every screen after
- * the welcome can be skipped; skipping lands on the map with the defaults.
+ * the welcome can be skipped; skipping goes on to the account step with the defaults.
  *
  * It asks for permissions only after saying why, and only from a tap: the
  * location when "use my location" is pressed, the notifications when the flow
@@ -108,7 +108,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
         if ((await Notification.requestPermission()) === "granted") saveWantedAlert(minutes);
       } catch {}
     }
-    onFinish({ layers: layersFor(interests), crowd: interests.includes("crowd"), location });
+    onFinish({ layers: layersFor(interests), crowd: interests.includes("crowd"), location, alertMinutes: alertOn ? minutes : null });
   };
 
   /* --------------------------------- Welcome --------------------------------- */
@@ -410,7 +410,7 @@ export function Onboarding({ paradeName, onRequestLocation, onFinish, onSkip }: 
             </>
           ) : (
             <button type="button" onClick={last ? () => void finish() : () => setStep(step + 1)} className={PRIMARY}>
-              {t(last ? "onb.finish" : "onb.next")}
+              {t("onb.next")}
             </button>
           )}
         </div>

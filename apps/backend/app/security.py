@@ -4,6 +4,8 @@
 - Sessions: a JWT signed with `JWT_SECRET` that carries only the user id.
   Roles and `active` are read from the database on every request, so
   deactivating someone cuts their session instantly.
+- The public's accounts get their own token, marked `kind: "account"`. A team
+  route never accepts it and an account route never accepts a team token.
 - Endpoints ask for a permission with `require(...)`, never for a role.
 """
 
@@ -20,6 +22,7 @@ from pwdlib.exceptions import UnknownHashError
 
 from app.config import get_settings
 from app.permissions import Permission, permissions_for
+from app.repositories.accounts import Account, AccountsRepoDep
 from app.repositories.users import User, UsersRepoDep
 
 MIN_PASSWORD_LENGTH = 10
@@ -75,8 +78,25 @@ def create_token(user_id: uuid.UUID, *, now: datetime | None = None) -> tuple[st
     return token, expires_at
 
 
-def read_token(token: str) -> uuid.UUID | None:
-    """The user id of a token, or `None` if it is forged, expired or malformed."""
+ACCOUNT_KIND = "account"
+
+
+def create_account_token(
+    account_id: uuid.UUID, *, now: datetime | None = None
+) -> tuple[str, datetime]:
+    """Like `create_token`, for one of the public's accounts."""
+    settings = get_settings()
+    issued_at = now or datetime.now(UTC)
+    expires_at = issued_at + timedelta(days=settings.account_jwt_days)
+    token = jwt.encode(
+        {"sub": str(account_id), "kind": ACCOUNT_KIND, "iat": issued_at, "exp": expires_at},
+        settings.jwt_secret.get_secret_value(),
+        algorithm=JWT_ALGORITHM,
+    )
+    return token, expires_at
+
+
+def _subject(token: str, kind: str | None) -> uuid.UUID | None:
     try:
         payload = jwt.decode(
             token,
@@ -85,9 +105,23 @@ def read_token(token: str) -> uuid.UUID | None:
             algorithms=[JWT_ALGORITHM],
             options={"require": ["sub", "exp"]},
         )
+        # Team tokens carry no kind: they were issued before accounts existed.
+        if payload.get("kind") != kind:
+            return None
         return uuid.UUID(payload["sub"])
     except (jwt.InvalidTokenError, ValueError, TypeError):
         return None
+
+
+def read_token(token: str) -> uuid.UUID | None:
+    """The user id of a team token, or `None` if it is forged, expired, malformed
+    or belongs to an account."""
+    return _subject(token, None)
+
+
+def read_account_token(token: str) -> uuid.UUID | None:
+    """The account id of an account token, or `None` for anything else."""
+    return _subject(token, ACCOUNT_KIND)
 
 
 # auto_error=False: without a token the answer is ours (401, in Spanish), not
@@ -155,3 +189,22 @@ def require_any(*permissions: Permission) -> Any:
         return user
 
     return Depends(user_with_any_permission)
+
+
+async def current_account(
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    accounts: AccountsRepoDep,
+) -> Account:
+    """The account of the request: a valid account token whose account still exists."""
+    account_id = read_account_token(credentials.credentials) if credentials else None
+    account = await accounts.by_id(account_id) if account_id else None
+    if account is None:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED,
+            NOT_LOGGED_IN,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return account
+
+
+CurrentAccountDep = Annotated[Account, Depends(current_account)]

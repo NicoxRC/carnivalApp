@@ -20,7 +20,7 @@ from sqlalchemy import (
     Time,
     text,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Fixed names for indexes and constraints. Without this Postgres names them
@@ -79,6 +79,40 @@ class UserRole(Base):
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )
     role: Mapped[str] = mapped_column(Text, primary_key=True)
+
+
+class Account(Base):
+    """Someone from the public who chose to have an account. Not the team.
+
+    It has no roles: an account can never do what a team member does. It only
+    keeps the person's preferences so they follow them to another phone.
+    """
+
+    __tablename__ = "accounts"
+    __table_args__ = (
+        # Stored in E.164 (`+573001234567`): one number, one single form.
+        CheckConstraint("phone ~ '^\\+[1-9][0-9]{7,14}$'", name="phone_e164"),
+        CheckConstraint("alert_minutes in (5, 10, 15)", name="alert_minutes_valid"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=text("gen_random_uuid()")
+    )
+    phone: Mapped[str] = mapped_column(Text, unique=True)
+    name: Mapped[str] = mapped_column(Text)
+    password_hash: Mapped[str] = mapped_column(Text)
+    # Minutes before the parade arrives to be told. Empty: no alert.
+    alert_minutes: Mapped[int | None] = mapped_column(Integer)
+    # The map layers the person keeps on (`parade`, `business`...).
+    layers: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), server_default=text("'{parade}'::text[]")
+    )
+    crowd: Mapped[bool] = mapped_column(server_default=text("false"))
+    # When the person accepted how the app uses their data (the sign-up checkbox).
+    privacy_accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
 
 
 class Course(Base):

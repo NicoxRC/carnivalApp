@@ -15,8 +15,20 @@ export default function Privacy() {
         </p>
 
         <p className={p}>
-          Para el público la app no tiene cuentas: no pide nombre, correo ni teléfono. Esto es todo
-          lo que usa y para qué.
+          No hace falta una cuenta para usar la app: podés seguir como invitado y no te pide nombre,
+          correo ni teléfono. Esto es todo lo que usa y para qué.
+        </p>
+
+        <h2 className={h2}>Tu cuenta, si creás una</h2>
+        <p className={p}>
+          La cuenta es opcional y sirve solo para guardar tus preferencias y tenerlas en otro
+          celular: los minutos del aviso, qué capas ves en el mapa y si mostrás el mapa de gentío. De
+          ella se guarda tu nombre, tu número de celular, esas preferencias y la fecha en que
+          aceptaste esta página. La contraseña no se guarda: solo una huella que no se puede
+          revertir. Tu número no se usa para escribirte ni llamarte, y no se comparte con nadie. La
+          cuenta no guarda tu ubicación ni las fotos que subís. Podés borrarla cuando quieras desde
+          el menú del mapa («Borrar mi cuenta»): se borra todo lo que guarda. La sesión queda
+          guardada en tu celular hasta que salís o pasan 30 días.
         </p>
 
         <h2 className={h2}>Tu ubicación</h2>
@@ -57,7 +69,8 @@ export default function Privacy() {
         <h2 className={h2}>En tu celular</h2>
         <p className={p}>
           La app guarda en tu navegador tus preferencias (idioma, si ya viste la bienvenida, el punto
-          que marcaste a mano) y una copia del mapa para funcionar sin señal. Se borran al borrar los
+          que marcaste a mano), la sesión de tu cuenta si tenés una, y una copia del mapa para
+          funcionar sin señal. Se borran al borrar los
           datos del sitio.
         </p>
 
