@@ -27,8 +27,10 @@ from app.rate_limits import (  # noqa: E402
     get_device_issue_limit,
     get_login_rate_limit,
     get_photo_upload_limit,
+    get_signup_limit,
 )
 from app.realtime import Broadcaster, get_broadcaster  # noqa: E402
+from app.repositories.accounts import AccountsMemory, get_accounts_repo  # noqa: E402
 from app.repositories.announcements import (  # noqa: E402
     AnnouncementsMemory,
     get_announcements_repo,
@@ -60,6 +62,8 @@ from app.seed import SEED_DIR, read_course  # noqa: E402
 from app.storage import DiskStorage, get_storage  # noqa: E402
 
 PASSWORD = "a long password"
+# Small, so the test that reaches the cap on sign-ups does not hash 60 passwords.
+SIGNUP_LIMIT = 3
 # Argon2 is slow on purpose: hashed once for the whole suite.
 PASSWORD_HASH = hash_password(PASSWORD)
 
@@ -67,6 +71,11 @@ PASSWORD_HASH = hash_password(PASSWORD)
 @pytest.fixture
 def users() -> UsersMemory:
     return UsersMemory()
+
+
+@pytest.fixture
+def accounts() -> AccountsMemory:
+    return AccountsMemory()
 
 
 @pytest.fixture
@@ -176,6 +185,7 @@ def sleeps() -> list[float]:
 @pytest.fixture
 def client(
     users: UsersMemory,
+    accounts: AccountsMemory,
     courses: CoursesMemory,
     parades: ParadesMemory,
     parade_list: ParadeList,
@@ -206,8 +216,11 @@ def client(
     rate_limit = LoginRateLimit(sleep=no_sleep)
     device_limit = DeviceIssueLimit()
     photo_limit = PhotoUploadLimit()
+    signup_limit = DeviceIssueLimit(limit=SIGNUP_LIMIT)
     forget_course()
     app.dependency_overrides[get_users_repo] = lambda: users
+    app.dependency_overrides[get_accounts_repo] = lambda: accounts
+    app.dependency_overrides[get_signup_limit] = lambda: signup_limit
     app.dependency_overrides[get_courses_repo] = lambda: courses
     app.dependency_overrides[get_parades_repo] = lambda: parades
     app.dependency_overrides[get_parade_list] = lambda: parade_list

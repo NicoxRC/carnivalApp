@@ -227,8 +227,12 @@ Everything that writes goes through the backend, with users, roles and permissio
 | `ingest` | Send positions of any post (the simulator and tools) |
 
 - Login with email and password returns a token (JWT); there is no sessions table.
-- The public has no account. For the crowd map and photos a device id issued and signed by
-  the server is used (`POST /api/device`), with a cap on issuing per IP.
+- The public may have an account, but never needs one: phone number and password, only to
+  keep their alert and map preferences across phones (`/api/accounts`). The app opens on the
+  account screen when there is no session, and "Seguir como invitado" goes straight to the
+  map. Accounts are not users: no roles, and their token is refused on the team's routes.
+- For the crowd map and photos a device id issued and signed by the server is used
+  (`POST /api/device`), with a cap on issuing per IP, with or without an account.
 - `/admin` and `/reporter` share one login (email and password); each tab of the admin
   panel shows only if the user has the permission it needs.
 

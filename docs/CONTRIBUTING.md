@@ -126,6 +126,7 @@ app are in Spanish).
 | `notifications` | Proximity push notifications and team messages to everyone |
 | `i18n` | Texts in Spanish and English |
 | `security` | Sessions, rate limits, headers, input validation |
+| `accounts` | The public's optional accounts (`/api/accounts`, `AccountScreen`) |
 | `ui` | Screens and components that do not fit another scope |
 | `web` | Changes across the whole web app (`apps/web/`) |
 | `pwa` | Service worker, manifest, icons |

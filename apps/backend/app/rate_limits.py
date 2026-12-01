@@ -11,7 +11,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from app.domain.constants import DEVICES_PER_IP_PER_HOUR
+from app.domain.constants import DEVICES_PER_IP_PER_HOUR, SIGNUPS_PER_IP_PER_HOUR
 
 
 def ip_of(request: Request) -> str:
@@ -86,7 +86,10 @@ LoginRateLimitDep = Annotated[LoginRateLimit, Depends(get_login_rate_limit)]
 
 
 class DeviceIssueLimit:
-    """Cap on how many device ids one IP may be issued per hour."""
+    """Cap on how many device ids one IP may be issued per hour.
+
+    The same count caps the accounts one IP creates (`get_signup_limit`).
+    """
 
     WINDOW_S = 60 * 60
     PRUNE_ABOVE = 5000
@@ -120,6 +123,14 @@ def get_device_issue_limit() -> DeviceIssueLimit:
 
 
 DeviceIssueLimitDep = Annotated[DeviceIssueLimit, Depends(get_device_issue_limit)]
+
+
+@lru_cache
+def get_signup_limit() -> DeviceIssueLimit:
+    return DeviceIssueLimit(limit=SIGNUPS_PER_IP_PER_HOUR)
+
+
+SignupLimitDep = Annotated[DeviceIssueLimit, Depends(get_signup_limit)]
 
 
 class PhotoUploadLimit:

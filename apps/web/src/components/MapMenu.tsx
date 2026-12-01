@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { setLanguage, useLanguage, type TextKey } from "@/lib/i18n";
 
@@ -18,10 +18,17 @@ interface Props {
   onToggleLayer: (id: string) => void;
   onToggleCrowd: () => void;
   onClose: () => void;
+  /** The account on this phone; `name` is `null` when the backend could not say whose it is. `null`: a guest. */
+  account: { name: string | null } | null;
+  /** A guest asks to log in or create an account. */
+  onLogIn: () => void;
+  onLogOut: () => void;
+  /** Deletes the account on the backend; rejects if it could not. */
+  onDeleteAccount: () => Promise<void>;
 }
 
 /**
- * The map's menu: what to show on the map, the language and the privacy page.
+ * The map's menu: what to show on the map, the account, the language and the privacy page.
  *
  * It replaces the row of layer buttons that used to sit on top of the map: on a
  * phone that row (plus the title card and the notice under it) took a third of
@@ -64,8 +71,31 @@ function Switch({
   );
 }
 
-export function MapMenu({ layers, crowdActive, onToggleLayer, onToggleCrowd, onClose }: Props) {
+export function MapMenu({
+  layers,
+  crowdActive,
+  onToggleLayer,
+  onToggleCrowd,
+  onClose,
+  account,
+  onLogIn,
+  onLogOut,
+  onDeleteAccount,
+}: Props) {
   const { language, t } = useLanguage();
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteAccount = async () => {
+    if (!window.confirm(t("menu.deleteConfirm"))) return;
+    setDeleting(true);
+    try {
+      await onDeleteAccount();
+    } catch {
+      window.alert(t("menu.deleteFailed"));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -106,6 +136,33 @@ export function MapMenu({ layers, crowdActive, onToggleLayer, onToggleCrowd, onC
         onChange={onToggleCrowd}
         marker={<span className="size-2.5 rounded-full" style={{ background: "#c0271b" }} />}
       />
+
+      <div className="my-1.5 h-px bg-line" aria-hidden />
+
+      <p className="pt-1 pb-1 text-[11px] font-extrabold tracking-[1.4px] text-ink-3 uppercase">{t("menu.account")}</p>
+      {account ? (
+        <>
+          {account.name ? <p className="truncate pb-1 text-[15px] font-bold text-ink">{account.name}</p> : null}
+          <button type="button" onClick={onLogOut} className="flex h-11 w-full items-center text-left text-[15px] font-bold text-ink">
+            {t("menu.logOut")}
+          </button>
+          <button
+            type="button"
+            onClick={() => void deleteAccount()}
+            disabled={deleting}
+            className="flex h-11 w-full items-center text-left text-[15px] font-bold text-alert disabled:opacity-50"
+          >
+            {t("menu.delete")}
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="pb-1 text-[13px] text-ink-3">{t("menu.guest")}</p>
+          <button type="button" onClick={onLogIn} className="flex h-11 w-full items-center text-left text-[15px] font-bold text-ink">
+            {t("menu.logIn")} ›
+          </button>
+        </>
+      )}
 
       <div className="my-1.5 h-px bg-line" aria-hidden />
 

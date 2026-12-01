@@ -35,7 +35,11 @@ code, tables, routes, JSON, CSS and storage keys, on both sides.
 | enlace | link | |
 | foto | photo | |
 | dispositivo | device | |
-| usuario | user | |
+| usuario | user | A member of the team |
+| cuenta | account | Optional, for the public: not a user, no roles |
+| invitado | guest | Someone who goes on without an account |
+| número de celular | phone | Stored in E.164 |
+| preferencias | preferences | What an account keeps: alert minutes, layers, crowd map |
 | rol | role | Access role, see below |
 | permiso | permission | |
 | puesto | post | Where a reporter walks: head, middle or tail |

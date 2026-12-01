@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { AccountScreen } from "@/components/AccountScreen";
+import { AllSet } from "@/components/AllSet";
 import { Announcements } from "@/components/Announcements";
 import { AppIcon } from "@/components/Brand";
 import { EtaBar } from "@/components/EtaBar";
@@ -10,10 +12,13 @@ import { MapMenu, type MenuLayer } from "@/components/MapMenu";
 import { Onboarding } from "@/components/Onboarding";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
+import { savePreferences } from "@/lib/account";
+import type { Account, Preferences } from "@/lib/api/accounts";
 import { isService } from "@/lib/businesses";
 import { LEVEL_COLOR, BIN_M, MIN_USERS_GLOBAL } from "@/lib/density";
 import { computeEta } from "@/lib/eta";
 import { haversineDistance } from "@/lib/geo";
+import { useAccount } from "@/lib/hooks/useAccount";
 import { useBusinesses } from "@/lib/hooks/useBusinesses";
 import { useParadeState, useClock } from "@/lib/hooks/useParadeState";
 import { useDensity } from "@/lib/hooks/useDensity";
@@ -21,6 +26,7 @@ import { useSchedule } from "@/lib/hooks/useSchedule";
 import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
+import { SKIPPED_ONBOARDING, saveWantedAlert, type OnboardingResult } from "@/lib/onboarding";
 import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition, COURSE } from "@/lib/course";
 import type { Business, ParadeState } from "@/lib/types";
 
@@ -39,6 +45,8 @@ const LAYERS = [
 type LayerId = (typeof LAYERS)[number]["id"];
 
 const HOME_SEEN_KEY = "sed:home-seen";
+// How long the map waits after the last change before saving it to the account.
+const SAVE_PREFERENCES_AFTER_MS = 1500;
 const OFFER_RADIUS_M = 300;
 
 function offerActive(c: Business, state: ParadeState | null): boolean {
@@ -49,6 +57,23 @@ function offerActive(c: Business, state: ParadeState | null): boolean {
   const tail = state?.positions.tail?.metres ?? head;
   if (c.offerTiming === "before") return head === null || head < front;
   return tail !== null && tail > front;
+}
+
+function preferencesOf(result: OnboardingResult): Preferences {
+  return {
+    alertMinutes: result.alertMinutes,
+    layers: LAYERS.filter((l) => result.layers.includes(l.id)).map((l) => l.id),
+    crowd: result.crowd,
+  };
+}
+
+function samePreferences(a: Preferences, b: Preferences): boolean {
+  return (
+    a.alertMinutes === b.alertMinutes &&
+    a.crowd === b.crowd &&
+    a.layers.length === b.layers.length &&
+    a.layers.every((l) => b.layers.includes(l))
+  );
 }
 
 export function MapScreen() {
@@ -70,6 +95,13 @@ export function MapScreen() {
   const [etaOpen, setEtaOpen] = useState(false);
   const businesses = useBusinesses(true);
   const schedule = useSchedule();
+  const { account, loggedIn, continueAsGuest, logOut, remove } = useAccount();
+  // What the onboarding chose, while the account step after it is on screen.
+  const [onboardingResult, setOnboardingResult] = useState<OnboardingResult | null>(null);
+  // The "All set" summary that closes the first run.
+  const [allSet, setAllSet] = useState<{ name: string | null; result: OnboardingResult } | null>(null);
+  // The account whose preferences the map already took: from then on, the map's changes go to it.
+  const preferencesFrom = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -89,6 +121,69 @@ export function MapScreen() {
     } catch {}
     setHomeSeen(true);
   }, []);
+
+  const currentPreferences: Preferences = useMemo(
+    () => ({
+      alertMinutes: account.state === "in" ? account.account.preferences.alertMinutes : null,
+      layers: [...layers],
+      crowd: showCrowd,
+    }),
+    [account, layers, showCrowd],
+  );
+
+  const applyPreferences = useCallback((preferences: Preferences) => {
+    setLayers(new Set(LAYERS.filter((l) => preferences.layers.includes(l.id)).map((l) => l.id)));
+    setShowCrowd(preferences.crowd);
+  }, []);
+
+  // An account found on opening, or logged into: the map starts from what it keeps.
+  // Its alert is left wanted, to be armed when the user is located, as the onboarding does.
+  const accountId = account.state === "in" ? account.account.id : null;
+  useEffect(() => {
+    if (account.state !== "in" || preferencesFrom.current === account.account.id) return;
+    preferencesFrom.current = account.account.id;
+    const { preferences } = account.account;
+    applyPreferences(preferences);
+    if (preferences.alertMinutes && typeof Notification !== "undefined" && Notification.permission === "granted") {
+      saveWantedAlert(preferences.alertMinutes);
+    }
+    // Only when the account changes, not on every save of it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountId, applyPreferences]);
+
+  // What is changed on the map goes to the account, a moment after the last change.
+  useEffect(() => {
+    if (account.state !== "in" || preferencesFrom.current !== account.account.id) return;
+    if (samePreferences(currentPreferences, account.account.preferences)) return;
+    const timer = setTimeout(() => {
+      savePreferences(currentPreferences).then(loggedIn, () => undefined);
+    }, SAVE_PREFERENCES_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [account, currentPreferences, loggedIn]);
+
+  const finishOnboarding = (result: OnboardingResult) => {
+    // What was chosen becomes the map's starting point.
+    setLayers(new Set(LAYERS.filter((l) => result.layers.includes(l.id)).map((l) => l.id)));
+    setShowCrowd(result.crowd);
+    if (result.location === "manual") setMarking(true);
+    // Already logged in (the onboarding was seen again): no account step.
+    if (account.state === "in") return finishFirstRun(result, account.account);
+    setOnboardingResult(result);
+  };
+
+  const finishFirstRun = (result: OnboardingResult, found: Account | null) => {
+    if (found) {
+      // What was just chosen wins over what an existing account kept: the map
+      // does not take the account's preferences, it sends the new ones.
+      const chosen = preferencesOf(result);
+      preferencesFrom.current = found.id;
+      loggedIn({ ...found, preferences: chosen });
+      if (!samePreferences(chosen, found.preferences)) savePreferences(chosen).then(loggedIn, () => undefined);
+    }
+    markHomeSeen();
+    setOnboardingResult(null);
+    setAllSet({ name: found?.name ?? null, result });
+  };
 
   const now = localClock + clockOffsetMs;
   const userMetres = location?.projection.metres ?? null;
@@ -208,22 +303,54 @@ export function MapScreen() {
   const reframe = (mode: "all" | "me" | "head") => setFraming({ mode, nonce: Date.now() });
   const goTo = (lat: number, lng: number) => setFraming({ mode: "point", lat, lng, nonce: Date.now() });
 
-  if (homeSeen === null) return <div className="fixed inset-0 z-50 bg-brand" />;
+  if (homeSeen === null || account.state === "loading") return <div className="fixed inset-0 z-50 bg-brand" />;
 
-  if (!homeSeen) {
+  if (allSet) {
     return (
       <div className="fixed inset-0 z-50">
-        <Onboarding
-          paradeName={state?.name ?? "Onde"}
-          onRequestLocation={request}
-          onFinish={(result) => {
-            // What was chosen becomes the map's starting point.
-            setLayers(new Set(LAYERS.filter((l) => result.layers.includes(l.id)).map((l) => l.id)));
-            setShowCrowd(result.crowd);
-            if (result.location === "manual") setMarking(true);
-            markHomeSeen();
-          }}
-          onSkip={markHomeSeen}
+        <AllSet name={allSet.name} result={allSet.result} onGo={() => setAllSet(null)} />
+      </div>
+    );
+  }
+
+  if (!homeSeen) {
+    // The onboarding stays mounted under the account step, so going back finds it as it was left.
+    return (
+      <div className="fixed inset-0 z-50">
+        <div className={onboardingResult ? "hidden" : "h-full"}>
+          <Onboarding
+            paradeName={state?.name ?? "Onde"}
+            onRequestLocation={request}
+            onFinish={finishOnboarding}
+            onSkip={() => finishOnboarding(SKIPPED_ONBOARDING)}
+          />
+        </div>
+        {onboardingResult ? (
+          <AccountScreen
+            initialMode="signup"
+            firstRun
+            preferences={preferencesOf(onboardingResult)}
+            onBack={() => setOnboardingResult(null)}
+            onDone={(found) => finishFirstRun(onboardingResult, found)}
+            onGuest={() => {
+              continueAsGuest();
+              finishFirstRun(onboardingResult, null);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  if (account.state === "out") {
+    return (
+      <div className="fixed inset-0 z-50">
+        <AccountScreen
+          initialMode="login"
+          firstRun={false}
+          preferences={currentPreferences}
+          onDone={loggedIn}
+          onGuest={continueAsGuest}
         />
       </div>
     );
@@ -312,6 +439,23 @@ export function MapScreen() {
               onToggleLayer={(id) => toggleLayer(id as LayerId)}
               onToggleCrowd={() => setShowCrowd((v) => !v)}
               onClose={() => setMenuOpen(false)}
+              account={
+                account.state === "in" ? { name: account.account.name } : account.state === "offline" ? { name: null } : null
+              }
+              onLogIn={() => {
+                setMenuOpen(false);
+                logOut();
+              }}
+              onLogOut={() => {
+                setMenuOpen(false);
+                preferencesFrom.current = null;
+                logOut();
+              }}
+              onDeleteAccount={async () => {
+                await remove();
+                setMenuOpen(false);
+                preferencesFrom.current = null;
+              }}
             />
           </div>
         </>

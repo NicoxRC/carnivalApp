@@ -16,6 +16,10 @@ function show(extra: Partial<Parameters<typeof MapMenu>[0]> = {}) {
     onToggleLayer: vi.fn(),
     onToggleCrowd: vi.fn(),
     onClose: vi.fn(),
+    account: null,
+    onLogIn: vi.fn(),
+    onLogOut: vi.fn(),
+    onDeleteAccount: vi.fn(async () => undefined),
     ...extra,
   };
   render(<MapMenu {...props} />);
@@ -60,5 +64,30 @@ describe("MapMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: /Idioma/ }));
     expect(screen.getByRole("dialog", { name: "Menu" })).toBeTruthy();
     expect(screen.getByRole("switch", { name: "Parade" })).toBeTruthy();
+  });
+
+  it("offers a guest to log in", () => {
+    act(() => setLanguage("es"));
+    const guest = show();
+    fireEvent.click(screen.getByRole("button", { name: /Entrar o crear cuenta/ }));
+    expect(guest.onLogIn).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes the account only after confirming", async () => {
+    act(() => setLanguage("es"));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    const props = show({ account: { name: "Camila Rosero" } });
+    expect(screen.getByText("Camila Rosero")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Borrar mi cuenta" }));
+    expect(props.onDeleteAccount).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Borrar mi cuenta" }));
+    });
+    expect(props.onDeleteAccount).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: "Salir de la cuenta" }));
+    expect(props.onLogOut).toHaveBeenCalledTimes(1);
+    confirm.mockRestore();
   });
 });

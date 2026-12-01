@@ -54,6 +54,8 @@ only checks the shape of what arrives.
 |---|---|
 | `GET /api/health` | public |
 | `POST /api/auth/login`, `GET /api/auth/me` | public / session |
+| `POST /api/accounts`, `POST /api/accounts/login` | public, rate-limited by IP |
+| `GET/PATCH/DELETE /api/accounts/me` | account |
 | `GET /api/admin/users`, `POST/PATCH/DELETE /api/admin/users` | `users:view` / `users:manage` |
 | `GET /api/course` | public |
 | `GET /api/schedule` | public |
@@ -85,9 +87,17 @@ only checks the shape of what arrives.
 
 ## Users, roles and permissions
 
-- **The public has no account.** Watching the parade, contributing to the crowd map,
-  uploading photos and asking for notifications stay anonymous (with the signed device id
-  where it is used).
+- **The public's account is optional.** Watching the parade, contributing to the crowd map,
+  uploading photos and asking for notifications work without one (with the signed device id
+  where it is used). An account (table `accounts`, apart from `users`) only keeps the
+  person's preferences: alert minutes, map layers, crowd map.
+  - Login with **phone and password**. The phone is stored in E.164; without a country code
+    it is a Colombian mobile (`app/domain/phones.py`, mirrored in `apps/web/src/lib/phone.ts`).
+  - No email or SMS: there is no password recovery yet.
+  - Its token carries `kind: "account"` and lasts `ACCOUNT_JWT_DAYS` (30 days). Team routes
+    refuse it and account routes refuse team tokens. Accounts have no roles.
+  - Sign-up requires accepting `/privacy` (`privacy_accepted_at` is stored) and is capped
+    per IP. Login shares the team's brute-force brake. The person can delete their account.
 - **The team does:** login with **email and password**. It replaces the single admin
   password, the reporter codes and the ingest token the web used to have.
 - **Roles → permissions.** A user has one or several roles (table `user_roles`). Endpoints

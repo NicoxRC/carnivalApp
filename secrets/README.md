@@ -63,6 +63,7 @@ Names are uppercase, exactly as the app reads them.
 | `DATABASE_URL` | yes | Postgres connection (`postgresql+asyncpg://user:password@host:5432/database`) |
 | `JWT_SECRET` | yes | Signs sessions. At least 32 characters; a different one per environment |
 | `JWT_HOURS` | no (20) | How long a session lasts |
+| `ACCOUNT_JWT_DAYS` | no (30) | How long a session of the public's accounts lasts |
 | `CORS_ORIGINS` | no (`http://localhost:3000`) | Origins of the web that may call the API, comma-separated |
 | `ENVIRONMENT` | no (`dev`) | `dev` or `prod` |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_CONTACT` | no | Push notifications. Without them the feature turns itself off |

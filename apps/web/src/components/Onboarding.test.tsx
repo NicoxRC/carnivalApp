@@ -47,7 +47,7 @@ describe("Onboarding", () => {
     click("Prefiero marcarlo en el mapa");
     click("Siguiente");
     expect(screen.getByRole("heading", { name: "¿Te avisamos cuando esté cerca?" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Ir al mapa" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toBeTruthy();
 
     click("Atrás");
     expect(screen.getByRole("heading", { name: "¿Dónde vas a esperar?" })).toBeTruthy();
@@ -132,10 +132,10 @@ describe("Onboarding", () => {
     click("Usar mi ubicación");
     click("Siguiente");
     click("15 min antes");
-    click("Ir al mapa");
+    click("Siguiente");
 
     await waitFor(() => expect(props.onFinish).toHaveBeenCalledTimes(1));
-    expect(props.onFinish).toHaveBeenCalledWith({ layers: ["parade", "business"], crowd: true, location: "gps" });
+    expect(props.onFinish).toHaveBeenCalledWith({ layers: ["parade", "business"], crowd: true, location: "gps", alertMinutes: 15 });
     expect(requestPermission).toHaveBeenCalledTimes(1);
     expect(JSON.parse(localStorage.getItem("sed:alert-wanted") ?? "null")).toEqual({ minutes: 15 });
   });
@@ -144,10 +144,10 @@ describe("Onboarding", () => {
     requestPermission.mockResolvedValue("denied");
     const props = show();
     goToAlerts();
-    click("Ir al mapa");
+    click("Siguiente");
 
     await waitFor(() => expect(props.onFinish).toHaveBeenCalledTimes(1));
-    expect(props.onFinish).toHaveBeenCalledWith({ layers: ["parade"], crowd: false, location: "manual" });
+    expect(props.onFinish).toHaveBeenCalledWith({ layers: ["parade"], crowd: false, location: "manual", alertMinutes: 10 });
     expect(localStorage.getItem("sed:alert-wanted")).toBeNull();
   });
 
@@ -155,7 +155,7 @@ describe("Onboarding", () => {
     const props = show();
     goToAlerts();
     fireEvent.click(screen.getByRole("switch", { name: "Avisarme" }));
-    click("Ir al mapa");
+    click("Siguiente");
 
     await waitFor(() => expect(props.onFinish).toHaveBeenCalledTimes(1));
     expect(requestPermission).not.toHaveBeenCalled();

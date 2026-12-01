@@ -9,6 +9,7 @@ from app.db import get_engine
 from app.errors import register_error_handlers
 from app.realtime import PostgresListener, get_broadcaster
 from app.routers import (
+    accounts,
     admin_announcements,
     admin_events,
     admin_parades,
@@ -56,6 +57,7 @@ register_error_handlers(app)
 
 app.include_router(health.router)
 app.include_router(auth.router)
+app.include_router(accounts.router)
 app.include_router(admin_users.router)
 app.include_router(course.router)
 app.include_router(schedule.router)
