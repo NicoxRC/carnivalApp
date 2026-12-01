@@ -4,16 +4,16 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Sigue el Desfile — Carnaval de Negros y Blancos",
-    short_name: "Sigue el Desfile",
+    name: "Onde — Carnaval de Negros y Blancos",
+    short_name: "Onde",
     description:
       "Dónde va el desfile en vivo y cuánto falta para que llegue a donde estás.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#eceae2",
-    theme_color: "#eceae2",
+    background_color: "#ece0cc",
+    theme_color: "#ece0cc",
     lang: "es-CO",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

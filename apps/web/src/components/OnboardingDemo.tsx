@@ -19,9 +19,9 @@ import {
 type Role = "head" | "middle" | "tail";
 
 const ROLES: { role: Role; color: string }[] = [
-  { role: "head", color: "#ff6a1f" },
-  { role: "middle", color: "#ffc61a" },
-  { role: "tail", color: "#a06bff" },
+  { role: "head", color: "#fd16ba" },
+  { role: "middle", color: "#fbb724" },
+  { role: "tail", color: "#7e2364" },
 ];
 
 /** Where the head starts, where it stops creeping, and where the user's dot starts. */
@@ -125,7 +125,7 @@ export function OnboardingDemo() {
           viewBox={`0 0 ${DEMO_WIDTH} ${DEMO_HEIGHT}`}
           role="img"
           aria-label={t("onb.try.label")}
-          className="block h-auto w-full cursor-grab touch-none"
+          className="block h-auto w-full cursor-grab touch-none select-none"
           onPointerDown={(e) => {
             dragging.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -145,9 +145,9 @@ export function OnboardingDemo() {
             <path d="M150 280 L172 160 L130 84" />
           </g>
 
-          <polyline points={demoStretch(0, tail)} fill="none" stroke="#bdbbb2" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-          <polyline points={demoStretch(head, 1)} fill="none" stroke="#141414" strokeWidth="6" strokeLinecap="round" strokeDasharray="0.1 11" />
-          <polyline points={demoStretch(tail, head)} fill="none" stroke="#ff6a1f" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points={demoStretch(0, tail)} fill="none" stroke="#cdbb9c" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points={demoStretch(head, 1)} fill="none" stroke="#161468" strokeWidth="6" strokeLinecap="round" strokeDasharray="0.1 11" />
+          <polyline points={demoStretch(tail, head)} fill="none" stroke="#fd16ba" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
 
           {ROLES.map(({ role, color }) => {
             const [x, y] = demoPoint(role === "head" ? head : role === "middle" ? middle : tail);
@@ -163,13 +163,13 @@ export function OnboardingDemo() {
           <g transform={`translate(${ux.toFixed(1)},${uy.toFixed(1)})`} className="cursor-grab">
             <circle r="30" fill="transparent" />
             <circle r="15" fill="rgba(47,155,255,.28)" />
-            <circle r="8" fill="#2f9bff" stroke="#fff" strokeWidth="3.5" />
+            <circle r="8" fill="#2b35de" stroke="#fff" strokeWidth="3.5" />
           </g>
 
-          <Label text={t("onb.you")} at={user} dx={12} dy={32} color="#2f9bff" />
-          <Label text={t("onb.head")} at={head} dx={22} dy={-22} color="#141414" />
+          <Label text={t("onb.you")} at={user} dx={12} dy={32} color="#2b35de" />
+          <Label text={t("onb.head")} at={head} dx={22} dy={-22} color="#161468" />
           {focus === "middle" && <Label text={t("onb.middle")} at={middle} dx={14} dy={-20} color="#8a6a00" />}
-          {focus === "tail" && <Label text={t("onb.tail")} at={tail} dx={14} dy={-20} color="#a06bff" />}
+          {focus === "tail" && <Label text={t("onb.tail")} at={tail} dx={14} dy={-20} color="#7e2364" />}
         </svg>
 
         {/* The drag is the main way; this lets someone without a touchscreen or a mouse do it too. */}

@@ -46,7 +46,7 @@ export default function MapPicker({ lat, lng, onChange }: Props) {
         type: "line",
         source: "course",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#ff6a1f", "line-width": 5, "line-opacity": 0.8 },
+        paint: { "line-color": "#fd16ba", "line-width": 5, "line-opacity": 0.8 },
       });
     });
 

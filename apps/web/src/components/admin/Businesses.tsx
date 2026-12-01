@@ -146,7 +146,7 @@ export function BusinessesAdmin({ onExpired }: { onExpired: () => void }) {
                         </span>
                       ) : null}
                       {isService(c.category) ? (
-                        <span className="ml-2 rounded bg-[#e2f0f9] px-1.5 py-0.5 align-middle text-[10px] font-extrabold tracking-wider text-brand">
+                        <span className="ml-2 rounded bg-[#dfe1fb] px-1.5 py-0.5 align-middle text-[10px] font-extrabold tracking-wider text-brand">
                           SERVICIO
                         </span>
                       ) : null}

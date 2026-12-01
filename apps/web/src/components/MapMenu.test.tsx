@@ -5,7 +5,7 @@ import { MapMenu, type MenuLayer } from "@/components/MapMenu";
 import { setLanguage } from "@/lib/i18n";
 
 const LAYERS: MenuLayer[] = [
-  { id: "parade", key: "layer.parade", color: "#ff6a1f", active: true },
+  { id: "parade", key: "layer.parade", color: "#fd16ba", active: true },
   { id: "business", key: "layer.businesses", color: "#2fa898", active: false },
 ];
 

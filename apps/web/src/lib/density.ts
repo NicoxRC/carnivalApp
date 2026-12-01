@@ -32,6 +32,6 @@ export function binOfMetres(metres: number): number {
 
 export const LEVEL_COLOR: Record<CrowdLevel, string> = {
   calm: "#0f8f5f",
-  busy: "#ffc61a",
+  busy: "#fbb724",
   full: "#c0271b",
 };

@@ -8,8 +8,6 @@ const TEXTS = {
   "nav.language": { es: "English", en: "Español" },
 
   "home.about": { es: "Carnaval de Negros y Blancos", en: "Blacks and Whites' Carnival" },
-  "home.title1": { es: "Sigue el", en: "Follow the" },
-  "home.title2": { es: "Desfile", en: "Parade" },
   "home.text": {
     es: "Enterate por dónde va el desfile ahora mismo y cuánto le falta pa' llegar a donde estás parado. Sin moverte del puesto, ¿sí o qué pues?",
     en: "See where the parade is right now and how long until it reaches the spot where you're standing. Without giving up your place.",
@@ -91,7 +89,7 @@ const TEXTS = {
   "onb.ios.summary": { es: "Si tenés iPhone", en: "If you have an iPhone" },
   "onb.ios.1": { es: "Tocá Compartir en Safari.", en: "Tap Share in Safari." },
   "onb.ios.2": { es: "Elegí Añadir a pantalla de inicio.", en: "Choose Add to Home Screen." },
-  "onb.ios.3": { es: "Abrí Sigue el Desfile desde ahí.", en: "Open Sigue el Desfile from there." },
+  "onb.ios.3": { es: "Abrí Onde desde ahí.", en: "Open Onde from there." },
   "onb.ios.note": {
     es: "En iPhone los avisos solo llegan con la app instalada.",
     en: "On iPhone, alerts only arrive with the app installed.",
@@ -233,7 +231,7 @@ const TEXTS = {
   "today.title": { es: "Hoy", en: "Today" },
   "today.rightNow": { es: "AHORITA · EN VIVO", en: "RIGHT NOW · LIVE" },
   "today.away": { es: "A {d}", en: "{d} away" },
-  "today.almost": { es: "de vos, ¡ya casi!", en: "— almost there!" },
+  "today.almost": { es: "de vos, ¡aquisito nomás!", en: "— almost there!" },
   "today.fromYou": { es: "de donde estás", en: "from you" },
   "today.stopped": { es: "Parado hace {n} min", en: "Stopped for {n} min" },
   "today.reachesIn": { es: "Te cae en {a}–{b} min", en: "Reaches you in {a}–{b} min" },
@@ -271,7 +269,7 @@ const TEXTS = {
   "photos.sub": { es: "Subí las tuyas y mirá las de todo el mundo", en: "Upload yours and see everyone's" },
   "photos.upload": { es: "Subir una foto", en: "Upload a photo" },
   "photos.uploading": { es: "Subiendo…", en: "Uploading…" },
-  "photos.sent": { es: "¡Recibida! Sale en el muro cuando el equipo la apruebe.", en: "Got it! It'll appear once the team approves it." },
+  "photos.sent": { es: "¡Pay! Recibida. Sale en el muro cuando el equipo la apruebe.", en: "Got it! It'll appear once the team approves it." },
   "photos.error": { es: "No se pudo subir. Probá otra vez.", en: "Upload failed. Please try again." },
   "photos.empty": { es: "Todavía no hay fotos. ¡Subí la primera!", en: "No photos yet. Upload the first one!" },
   "photos.rules": { es: "Ninguna foto se publica sin pasar por moderación. No subás fotos de menores sin permiso de su familia.", en: "No photo is published without moderation. Don't upload photos of children without their family's permission." },

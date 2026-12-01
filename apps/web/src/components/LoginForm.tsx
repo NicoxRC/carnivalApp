@@ -12,7 +12,7 @@ const TONES = {
       "mt-2 w-full rounded-2xl border-2 border-ink-2 bg-[#202024] px-4 py-3.5 text-lg text-paper placeholder:text-ink-3 focus:border-paper focus:outline-none",
     label: "mt-6 block text-sm font-bold",
     error: "mt-3 text-sm font-semibold text-[#ff8a7a]",
-    notice: "mt-3 rounded-2xl bg-[#3a2a12] px-4 py-3 text-sm font-semibold text-[#ffc61a]",
+    notice: "mt-3 rounded-2xl bg-[#3a2a12] px-4 py-3 text-sm font-semibold text-[#fbb724]",
     button: "mt-6 w-full rounded-full bg-paper py-4 text-lg font-extrabold text-ink disabled:opacity-40",
   },
   light: {

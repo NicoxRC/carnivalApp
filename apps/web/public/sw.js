@@ -1,4 +1,4 @@
-const VERSION = "v8";
+const VERSION = "v9";
 const CACHE_APP = `sed-app-${VERSION}`;
 const CACHE_MAP = `sed-map-${VERSION}`;
 const CACHE_DATA = `sed-data-${VERSION}`;
@@ -207,7 +207,7 @@ self.addEventListener("push", (event) => {
   } catch {
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Sigue el Desfile", {
+    self.registration.showNotification(data.title || "Onde", {
       body: data.body || "El desfile se está acercando a donde estás.",
       icon: NOTIFICATION_ICON,
       badge: NOTIFICATION_ICON,

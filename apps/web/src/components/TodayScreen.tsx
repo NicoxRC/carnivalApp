@@ -115,7 +115,7 @@ export function TodayScreen() {
           )}
 
           {live && eta ? (
-            <article className="overflow-hidden rounded-[20px] border-2 border-head bg-white shadow-[0_10px_26px_-12px_rgba(234,90,18,0.45)] lg:col-span-2">
+            <article className="overflow-hidden rounded-[20px] border-2 border-head bg-white shadow-[0_10px_26px_-12px_rgba(253,22,186,0.4)] lg:col-span-2">
               <div className="flex items-center gap-2 bg-head px-4 py-2">
                 <span className="heartbeat size-2 rounded-full bg-white" aria-hidden />
                 <span className="text-[13px] font-extrabold tracking-[1.5px] text-white">

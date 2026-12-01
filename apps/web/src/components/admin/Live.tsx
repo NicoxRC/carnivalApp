@@ -92,12 +92,12 @@ export function LiveAdmin({ onExpired, can }: { onExpired: () => void; can: Can 
       const text = `Sin señal: ${key.split(",").map((r) => POST_NAME[r as Post]).join(", ")}`;
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification("Sigue el Desfile", { body: text, tag: "no-signal" });
+          new Notification("Onde", { body: text, tag: "no-signal" });
         } catch {}
       }
     }
     notified.current = key;
-    document.title = key ? "⚠ SIN SEÑAL · Administración" : "Administración · Sigue el Desfile";
+    document.title = key ? "⚠ SIN SEÑAL · Administración" : "Administración · Onde";
   }, [key]);
 
   const [notifyPermission, setNotifyPermission] = useState<string>("default");
