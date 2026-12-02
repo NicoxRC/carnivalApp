@@ -153,6 +153,10 @@ const TEXTS = {
     es: "Trazado provisional: no es la senda oficial de Corpocarnaval.",
     en: "Provisional route: not the official Corpocarnaval route.",
   },
+  "map.needsDevBuild": {
+    es: "El mapa necesita la build de desarrollo: Expo Go no lo trae. Lo demás funciona.",
+    en: "The map needs the development build: Expo Go does not include it. Everything else works.",
+  },
   "map.takeMe": { es: "Llevame al desfile", en: "Take me to the parade" },
   "map.center": { es: "Centrar en mi ubicación", en: "Center on my location" },
   "map.useLocation": { es: "Usar mi ubicación", en: "Use my location" },

@@ -7,6 +7,8 @@ import { json, mockFetch, paradeAt, SAMPLE_COURSE_API } from "@/test/api";
 
 import { MapScreen } from "./index";
 
+// As in the development build, where MapLibre exists.
+jest.mock("expo", () => ({ ...jest.requireActual("expo"), isRunningInExpoGo: () => false }));
 jest.mock("@/api/sse", () => ({ readEventStream: jest.fn(() => new Promise(() => undefined)) }));
 jest.mock("@/map/files", () => ({
   prepareMapFiles: jest.fn(() =>
