@@ -78,17 +78,20 @@ they are. The backend's decisions are in `docs/backend/ARCHITECTURE.md`.
 Pasto, drawn by hand to be able to develop. The streets the waypoints name are indicative,
 not verified. The app warns about it on screen while that is so.
 
-To replace it, edit `apps/web/src/data/carnival-course.ts`:
+Courses live in the backend: each parade walks its own, and the web reads the current
+parade's from `GET /api/course`. The sample one that `just seed` loads is
+`apps/backend/seed/course.json`:
 
-- `geojson.geometry.coordinates`: the official route as `[lng, lat]` (in that order!),
-  from the starting point to the finish.
+- `geojson.geometry.coordinates`: the route as `[lng, lat]` (in that order!), from the
+  starting point to the finish.
 - `waypoints`: reference names with their coordinate.
 - `official: true` when it really is: that turns off the yellow warning.
 
-Then `npm run seed:export` writes the backend's `course.json` from it.
+After changing it, `npm run seed:export` (from `apps/web/`) writes `projections.json`, the
+fixture that checks the backend and turf measure the same.
 
-The length and the metres of each waypoint are computed on load. It is TypeScript and not
-JSON because the `npm run simulate` script runs outside the bundler.
+The length and the metres of each waypoint are computed by the backend when it loads the
+course.
 
 ---
 
@@ -296,8 +299,7 @@ places**, not street crossings, and the app speaks in those terms:
 - The user gets confirmation of where the app thinks they are ("estás por Unicentro"),
   which is the only way they can notice if the point is wrong.
 
-Waypoints are edited in `apps/web/src/data/carnival-course.ts`: name, short name, type and
-coordinate. Each one is projected onto the course on its own.
+Waypoints are part of each course: name, short name, type and coordinate. Each one is projected onto the course on its own.
 
 ⚠️ **The waypoints that ship are a template.** The names are of places that exist in
 Pasto, but the coordinates were placed by eye on a route that is not the real one either.

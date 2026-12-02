@@ -8,19 +8,21 @@ import { shortDistance } from "@/lib/format";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
 import { projectOnCourse, describePosition } from "@/lib/course";
+import type { Course } from "@/lib/types";
 
 interface Props {
+  course: Course;
   point: MapPoint;
   distanceM: number | null;
   onClose: () => void;
   onTakeMe: () => void;
 }
 
-export function PointCard({ point, distanceM, onClose, onTakeMe }: Props) {
+export function PointCard({ course, point, distanceM, onClose, onTakeMe }: Props) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  const projection = projectOnCourse(point.lat, point.lng);
-  const reference = describePosition(projection.metres, "you", t).phrase.replace(/^(estás|you're) /, "");
+  const projection = projectOnCourse(course, point.lat, point.lng);
+  const reference = describePosition(course, projection.metres, "you", t).phrase.replace(/^(estás|you're) /, "");
   const isAd = Boolean(point.plan);
   const isBusiness = point.group === "business";
   const menu = point.menu ?? [];

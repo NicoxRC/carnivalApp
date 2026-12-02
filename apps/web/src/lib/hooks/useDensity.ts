@@ -33,11 +33,14 @@ interface Result {
 export function useDensity(
   active: boolean,
   userMetres: number | null,
+  lengthMetres: number | null,
 ): Result {
   const [density, setDensity] = useState<Density | null>(null);
   const [share, setShare] = useState<SharePermission>("undecided");
   const metres = useRef(userMetres);
   metres.current = userMetres;
+  const length = useRef(lengthMetres);
+  length.current = lengthMetres;
 
   useEffect(() => {
     setShare(readPreference());
@@ -81,14 +84,15 @@ export function useDensity(
 
     const send = async () => {
       const m = metres.current;
-      if (m === null) return;
+      const courseLength = length.current;
+      if (m === null || courseLength === null) return;
       try {
         const device = await getDevice();
         if (!device) return;
         await requestApi("/api/density", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ device, bin: binOfMetres(m) }),
+          body: JSON.stringify({ device, bin: binOfMetres(m, courseLength) }),
         });
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) forgetDevice();

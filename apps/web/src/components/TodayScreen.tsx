@@ -15,6 +15,7 @@ import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
 import { MAX_USER_OFFSET_M } from "@/lib/course";
+import { useCourse } from "@/lib/hooks/useCourse";
 
 function SunIcon() {
   return (
@@ -37,7 +38,8 @@ function SunIcon() {
 export function TodayScreen() {
   const { t } = useLanguage();
   const { state, clockOffsetMs } = useParadeState();
-  const { location, request, permission } = useUserLocation();
+  const { course } = useCourse(state?.courseId);
+  const { location, request, permission } = useUserLocation(course);
   const schedule = useSchedule();
   const businesses = useBusinesses(true);
   const localClock = useClock(30_000);

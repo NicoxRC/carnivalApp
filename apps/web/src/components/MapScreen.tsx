@@ -20,6 +20,7 @@ import { computeEta } from "@/lib/eta";
 import { haversineDistance } from "@/lib/geo";
 import { useAccount } from "@/lib/hooks/useAccount";
 import { useBusinesses } from "@/lib/hooks/useBusinesses";
+import { useCourse } from "@/lib/hooks/useCourse";
 import { useParadeState, useClock } from "@/lib/hooks/useParadeState";
 import { useDensity } from "@/lib/hooks/useDensity";
 import { useSchedule } from "@/lib/hooks/useSchedule";
@@ -27,8 +28,8 @@ import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
 import { SKIPPED_ONBOARDING, saveWantedAlert, type OnboardingResult } from "@/lib/onboarding";
-import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition, COURSE } from "@/lib/course";
-import type { Business, ParadeState } from "@/lib/types";
+import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition } from "@/lib/course";
+import type { Business, Course, ParadeState } from "@/lib/types";
 
 const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
   ssr: false,
@@ -49,10 +50,11 @@ const HOME_SEEN_KEY = "sed:home-seen";
 const SAVE_PREFERENCES_AFTER_MS = 1500;
 const OFFER_RADIUS_M = 300;
 
-function offerActive(c: Business, state: ParadeState | null): boolean {
+function offerActive(c: Business, state: ParadeState | null, course: Course | null): boolean {
   if (!c.plan || !c.offer) return false;
   if (c.offerTiming === "always") return true;
-  const front = projectOnCourse(c.lat, c.lng).metres;
+  if (!course) return false;
+  const front = projectOnCourse(course, c.lat, c.lng).metres;
   const head = state?.positions.head?.metres ?? null;
   const tail = state?.positions.tail?.metres ?? head;
   if (c.offerTiming === "before") return head === null || head < front;
@@ -79,7 +81,9 @@ function samePreferences(a: Preferences, b: Preferences): boolean {
 export function MapScreen() {
   const { t } = useLanguage();
   const { state, connection, clockOffsetMs } = useParadeState();
-  const { location, permission, errorMessage, request, setManual, clearManual } = useUserLocation();
+  // The course of the parade the live state is about: read again when it changes.
+  const { course, failed: courseFailed, retry: retryCourse } = useCourse(state?.courseId);
+  const { location, permission, errorMessage, request, setManual, clearManual } = useUserLocation(course);
   const localClock = useClock(5000);
   const [marking, setMarking] = useState(false);
   const [layers, setLayers] = useState<Set<LayerId>>(new Set<LayerId>(["parade"]));
@@ -89,6 +93,8 @@ export function MapScreen() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [meetingM, setMeetingM] = useState<number | null>(null);
+  // The `?meet=` of a shared link, until the course arrives to check it fits.
+  const [sharedMeetingM, setSharedMeetingM] = useState<number | null>(null);
   const [offerDismissed, setOfferDismissed] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showProvisional, setShowProvisional] = useState(false);
@@ -112,8 +118,15 @@ export function MapScreen() {
     // On a wide screen the sheet is a card with room to spare: start it open.
     if (window.matchMedia?.("(min-width: 1024px)").matches) setEtaOpen(true);
     const m = Number(new URLSearchParams(window.location.search).get("meet"));
-    if (Number.isFinite(m) && m > 0 && m <= COURSE.lengthMetres) setMeetingM(m);
+    if (Number.isFinite(m) && m > 0) setSharedMeetingM(m);
   }, []);
+
+  const courseLength = course?.lengthMetres ?? null;
+  useEffect(() => {
+    if (sharedMeetingM === null || courseLength === null) return;
+    if (sharedMeetingM <= courseLength) setMeetingM(sharedMeetingM);
+    setSharedMeetingM(null);
+  }, [sharedMeetingM, courseLength]);
 
   const markHomeSeen = useCallback(() => {
     try {
@@ -235,7 +248,7 @@ export function MapScreen() {
         description: c.description,
         address: c.address,
         hours: c.hours,
-        offer: offerActive(c, state) ? c.offer : null,
+        offer: offerActive(c, state, course) ? c.offer : null,
         plan: c.plan,
         menu: c.menu,
         whatsapp: c.whatsapp,
@@ -244,7 +257,7 @@ export function MapScreen() {
     }
 
     return list;
-  }, [layers, businesses, schedule, state]);
+  }, [layers, businesses, schedule, state, course]);
 
   useEffect(() => {
     if (selectedPoint && !points.some((p) => p.id === selectedPoint.id)) setSelectedPoint(null);
@@ -263,10 +276,10 @@ export function MapScreen() {
       return next;
     });
 
-  const { density, share, decideShare } = useDensity(showCrowd, userMetres);
+  const { density, share, decideShare } = useDensity(showCrowd, userMetres, courseLength);
 
   const suggestions = useMemo(() => {
-    if (!showCrowd || !density?.enough || !state) return [];
+    if (!showCrowd || !density?.enough || !state || !course) return [];
     const head = state.positions.head?.metres ?? 0;
     return density.bins
       .filter((b) => b.level === "calm" && b.fromM > head + 150)
@@ -275,25 +288,25 @@ export function MapScreen() {
         const e = computeEta({ state, userMetres: centre, userOffsetM: 0, maxOffsetM: MAX_USER_OFFSET_M, now });
         return {
           centre,
-          place: nearestWaypoint(centre)?.name ?? "",
+          place: nearestWaypoint(course, centre)?.name ?? "",
           arrives: e.kind === "arriving" ? { a: e.minMin, b: e.maxMin } : null,
           sorted: Math.abs(centre - (userMetres ?? head)),
         };
       })
       .sort((a, b) => a.sorted - b.sorted)
       .slice(0, 3);
-  }, [showCrowd, density, state, userMetres, now]);
+  }, [showCrowd, density, state, userMetres, now, course]);
 
   const nearbyOffer = useMemo(() => {
     if (!location || selectedPoint) return null;
     let best: { c: Business; d: number } | null = null;
     for (const c of businesses) {
-      if (c.plan !== "featured" || c.id === offerDismissed || !offerActive(c, state)) continue;
+      if (c.plan !== "featured" || c.id === offerDismissed || !offerActive(c, state, course)) continue;
       const d = haversineDistance(location.lat, location.lng, c.lat, c.lng);
       if (d <= OFFER_RADIUS_M && (!best || d < best.d)) best = { c, d };
     }
     return best;
-  }, [location, businesses, state, offerDismissed, selectedPoint]);
+  }, [location, businesses, state, offerDismissed, selectedPoint, course]);
 
   const offerId = nearbyOffer?.c.id ?? null;
   useEffect(() => {
@@ -356,6 +369,8 @@ export function MapScreen() {
     );
   }
 
+  if (!course) return <CourseMissing failed={courseFailed} onRetry={retryCourse} />;
+
   const menuLayers: MenuLayer[] = LAYERS.filter((c) => c.id !== "servicio" || hasServices).map((c) => ({
     id: c.id,
     key: c.key,
@@ -369,6 +384,7 @@ export function MapScreen() {
   return (
     <div className="absolute inset-0 flex flex-col">
       <ParadeMap
+        course={course}
         state={state}
         points={points}
         density={showCrowd ? density : null}
@@ -391,7 +407,7 @@ export function MapScreen() {
             <AppIcon size={26} className="shrink-0" />
             <div className="min-w-0 flex-1 leading-tight">
               <h1 className="display-font truncate text-[15px] text-ink">{state?.name ?? "Onde"}</h1>
-              {!COURSE.official && (
+              {!course.official && (
                 <button
                   type="button"
                   aria-expanded={showProvisional}
@@ -461,7 +477,7 @@ export function MapScreen() {
         </>
       )}
 
-      {showProvisional && !COURSE.official && (
+      {showProvisional && !course.official && (
         <div className="pointer-events-none relative z-10 mt-1.5 px-3.5">
           <p className="pointer-events-auto mx-auto max-w-lg rounded-xl bg-white/95 px-3 py-2 text-[12px] font-semibold text-warn-text shadow-sm lg:mx-0 lg:max-w-md">
             {t("map.provisional")}
@@ -479,7 +495,7 @@ export function MapScreen() {
 
       {meetingM !== null && (
         <p className="pointer-events-auto relative z-10 mx-3 mt-1.5 self-start rounded-lg bg-ink px-2.5 py-1.5 text-[12px] font-semibold text-paper shadow-sm">
-          {t("map.meetingPoint")}: {describePosition(meetingM, "you", t).phrase.replace(/^(estás|you're) /, "")}.{" "}
+          {t("map.meetingPoint")}: {describePosition(course, meetingM, "you", t).phrase.replace(/^(estás|you're) /, "")}.{" "}
           <button type="button" onClick={() => setMeetingM(null)} className="underline underline-offset-2">
             {t("map.remove")}
           </button>
@@ -580,7 +596,7 @@ export function MapScreen() {
                     ) : (
                       <ul className="space-y-1">
                         {suggestions.map((s) => {
-                          const p = pointAtMetre(s.centre);
+                          const p = pointAtMetre(course, s.centre);
                           return (
                             <li key={s.centre}>
                               <button
@@ -677,7 +693,7 @@ export function MapScreen() {
       {!marking && location?.manual && (
         <div className="pointer-events-none relative z-10 px-3.5 pb-1.5">
           <p className={`${card} text-center text-[12px] font-semibold text-ink-3`}>
-            {describePosition(location.projection.metres, "you", t).phrase || t("map.manualSpot")}
+            {describePosition(course, location.projection.metres, "you", t).phrase || t("map.manualSpot")}
             .{" "}
             <button type="button" onClick={clearManual} className="underline underline-offset-2">
               {t("map.useGps")}
@@ -689,6 +705,7 @@ export function MapScreen() {
       <div className="relative z-10 lg:mb-5 lg:ml-3.5 lg:w-[420px]">
         {selectedPoint ? (
           <PointCard
+            course={course}
             point={selectedPoint}
             distanceM={pointDistance}
             onClose={() => setSelectedPoint(null)}
@@ -696,6 +713,7 @@ export function MapScreen() {
           />
         ) : (
           <EtaBar
+            course={course}
             eta={eta}
             state={state}
             connection={connection}
@@ -710,6 +728,30 @@ export function MapScreen() {
           />
         )}
       </div>
+    </div>
+  );
+}
+
+function CourseMissing({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <div className="absolute inset-0 grid place-items-center bg-paper-2 px-8 text-center">
+      {failed ? (
+        <div role="alert" className="flex max-w-xs flex-col items-center gap-3">
+          <p className="text-[15px] font-semibold text-ink-2">{t("course.failed")}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-full bg-ink px-5 py-2.5 text-sm font-extrabold text-paper active:opacity-90"
+          >
+            {t("course.retry")}
+          </button>
+        </div>
+      ) : (
+        <p role="status" className="text-[14px] font-semibold text-ink-3">
+          {t("course.loading")}
+        </p>
+      )}
     </div>
   );
 }

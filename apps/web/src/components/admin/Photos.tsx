@@ -7,9 +7,11 @@ import { API_BASE } from "@/lib/api/client";
 import { parsePhotos } from "@/lib/api/photos";
 import { readToken } from "@/lib/session";
 import { nearestWaypoint } from "@/lib/course";
+import { useCourse } from "@/lib/hooks/useCourse";
 import type { Photo } from "@/lib/types";
 
 export function PhotosAdmin({ onExpired }: { onExpired: () => void }) {
+  const { course } = useCourse();
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,7 +56,7 @@ export function PhotosAdmin({ onExpired }: { onExpired: () => void }) {
           <figcaption className="space-y-2 p-2.5">
             <p className="text-[12px] text-ink-3">
               {new Date(f.createdAt).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "short", timeStyle: "short" })}
-              {f.metres !== null ? ` · por ${nearestWaypoint(f.metres)?.short ?? "la senda"}` : ""}
+              {f.metres !== null ? ` · por ${(course && nearestWaypoint(course, f.metres)?.short) ?? "la senda"}` : ""}
             </p>
             <div className="flex flex-wrap gap-1.5">{actions(f)}</div>
           </figcaption>

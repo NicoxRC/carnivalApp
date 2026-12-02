@@ -1,15 +1,23 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
 import { requestApi } from "@/lib/api/client";
 import { parseProgress } from "@/lib/api/schedule";
 import { minutesOfTime, dateParts } from "@/lib/dates";
 import { shortTime, timeOfDay } from "@/lib/format";
+import { useCourseById } from "@/lib/hooks/useCourse";
 import { useSchedule } from "@/lib/hooks/useSchedule";
 import { useLanguage } from "@/lib/i18n";
 import type { WaypointPass } from "@/lib/progress";
 import type { Parade } from "@/lib/types";
+
+// MapLibre is heavy: it is loaded only when someone opens a course.
+const CourseMap = dynamic(() => import("@/components/CourseMap"), {
+  ssr: false,
+  loading: () => <div className="mt-2.5 h-56 w-full rounded-xl bg-paper-2" />,
+});
 
 interface Row {
   id: string;
@@ -46,7 +54,7 @@ export function ParadesScreen() {
     return [
       ...schedule.parades
         .filter((d) => d.date === day)
-        .map((d) => ({ id: d.id, time: d.startTime, title: d.name, place: "Senda del Carnaval", parade: d })),
+        .map((d) => ({ id: d.id, time: d.startTime, title: d.name, place: "", parade: d })),
       ...schedule.events
         .filter((e) => e.date === day)
         .map((e) => ({ id: e.id, time: e.startTime, title: e.title, place: e.placeName, parade: null })),
@@ -115,7 +123,7 @@ export function ParadesScreen() {
                         {t(f.parade.state === "in_progress" ? "parades.inProgress" : "parades.finished")} ·{" "}
                       </span>
                     ) : null}
-                    {f.place}
+                    {f.parade ? <CourseName courseId={f.parade.courseId} /> : f.place}
                   </p>
                 </div>
 
@@ -131,11 +139,41 @@ export function ParadesScreen() {
                 )}
               </div>
 
+              {f.parade && <CourseView courseId={f.parade.courseId} />}
               {f.parade && f.parade.state !== "scheduled" && <Progress paradeId={f.parade.id} />}
             </article>
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+function CourseName({ courseId }: { courseId: string }) {
+  const { t } = useLanguage();
+  const { course } = useCourseById(courseId);
+  if (!course) return null;
+  const km = (course.lengthMetres / 1000).toFixed(1);
+  return <>{t("parades.course", { name: course.name, km })}</>;
+}
+
+function CourseView({ courseId }: { courseId: string }) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const { course } = useCourseById(courseId);
+  if (!course) return null;
+
+  return (
+    <div className="mt-3 border-t border-line pt-2.5">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="text-[13px] font-bold text-ink underline underline-offset-2"
+      >
+        {open ? t("parades.hideCourse") : t("parades.showCourse")}
+      </button>
+      {open && <CourseMap course={course} label={t("parades.courseMap", { name: course.name })} />}
     </div>
   );
 }

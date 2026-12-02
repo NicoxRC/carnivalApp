@@ -2,10 +2,17 @@
 
 import * as maplibregl from "maplibre-gl";
 import { type Map as MapGL, type Marker } from "maplibre-gl";
+import type { Feature, LineString } from "geojson";
 import { useEffect, useRef } from "react";
 
-import { mapStyle, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
-import { COURSE } from "@/lib/course";
+import { mapStyle, PASTO_CENTRE, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
+import { useCourse } from "@/lib/hooks/useCourse";
+
+const EMPTY_LINE: Feature<LineString> = {
+  type: "Feature",
+  properties: {},
+  geometry: { type: "LineString", coordinates: [] },
+};
 
 interface Props {
   lat: number | null;
@@ -19,11 +26,17 @@ export default function MapPicker({ lat, lng, onChange }: Props) {
   const pin = useRef<Marker | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Drawn as a reference to place the point; the map does not wait for it.
+  const { course } = useCourse();
+  const courseRef = useRef(course);
+  courseRef.current = course;
 
   useEffect(() => {
     if (!container.current) return;
     const centre: [number, number] =
-      lat !== null && lng !== null ? [lng, lat] : (COURSE.geojson.geometry.coordinates[0] as [number, number]);
+      lat !== null && lng !== null
+        ? [lng, lat]
+        : ((courseRef.current?.geojson.geometry.coordinates[0] as [number, number] | undefined) ?? PASTO_CENTRE);
 
     const m = new maplibregl.Map({
       container: container.current,
@@ -40,7 +53,7 @@ export default function MapPicker({ lat, lng, onChange }: Props) {
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
     m.on("load", () => {
-      m.addSource("course", { type: "geojson", data: COURSE.geojson });
+      m.addSource("course", { type: "geojson", data: courseRef.current?.geojson ?? EMPTY_LINE });
       m.addLayer({
         id: "course",
         type: "line",
@@ -70,6 +83,11 @@ export default function MapPicker({ lat, lng, onChange }: Props) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const source = map.current?.getSource("course") as maplibregl.GeoJSONSource | undefined;
+    if (course) source?.setData(course.geojson);
+  }, [course]);
 
   return (
     <div

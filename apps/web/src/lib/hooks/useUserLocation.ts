@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { MAX_USER_OFFSET_M, projectOnCourse, type Projection } from "@/lib/course";
+import type { Course } from "@/lib/types";
 
 export type LocationPermission = "unknown" | "asking" | "granted" | "denied" | "error";
 
@@ -12,6 +13,14 @@ export interface UserLocation {
   accuracyM: number | null;
   ts: number;
   projection: Projection;
+  manual: boolean;
+}
+
+interface Fix {
+  lat: number;
+  lng: number;
+  accuracyM: number | null;
+  ts: number;
   manual: boolean;
 }
 
@@ -27,20 +36,23 @@ interface Result {
 
 const MANUAL_KEY = "sed:manual-location";
 
-export function useUserLocation(): Result {
-  const [location, setLocation] = useState<UserLocation | null>(null);
+/**
+ * Where the user is. The fix is kept as it came and projected on `course`
+ * when there is one, so it is measured again when the course changes.
+ */
+export function useUserLocation(course: Course | null): Result {
+  const [fix, setLocation] = useState<Fix | null>(null);
   const [permission, setPermission] = useState<LocationPermission>("unknown");
   const [errorMessage, setError] = useState<string | null>(null);
   const watchId = useRef<number | null>(null);
   const hasManual = useRef(false);
 
   const build = useCallback(
-    (lat: number, lng: number, accuracyM: number | null, manual: boolean): UserLocation => ({
+    (lat: number, lng: number, accuracyM: number | null, manual: boolean): Fix => ({
       lat,
       lng,
       accuracyM,
       ts: Date.now(),
-      projection: projectOnCourse(lat, lng),
       manual,
     }),
     [],
@@ -115,6 +127,11 @@ export function useUserLocation(): Result {
     } catch {}
     request();
   }, [request]);
+
+  const location = useMemo<UserLocation | null>(
+    () => (fix && course ? { ...fix, projection: projectOnCourse(course, fix.lat, fix.lng) } : null),
+    [fix, course],
+  );
 
   return {
     location,

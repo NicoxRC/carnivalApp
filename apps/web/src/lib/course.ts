@@ -4,36 +4,15 @@ import nearestPointOnLine from "@turf/nearest-point-on-line";
 import { point } from "@turf/helpers";
 import type { Feature, LineString } from "geojson";
 
-import { COURSE_DEFINITION } from "@/data/carnival-course";
 import { translate, type Translator } from "@/lib/i18n-texts";
-import type { Waypoint, Course } from "@/lib/types";
+import type { Waypoint, Course, WaypointKind } from "@/lib/types";
+
+// The course comes from the backend (`GET /api/course`, see `useCourse`): these
+// functions take it as an argument instead of reading a fixed one.
 
 const inSpanish: Translator = (key, vars) => translate("es", key, vars);
 
-const geojson = COURSE_DEFINITION.geojson;
-
-function lineLengthMetres(line: Feature<LineString>): number {
-  return turfLength(line, { units: "kilometers" }) * 1000;
-}
-
-const lengthMetres = lineLengthMetres(geojson);
-
-const waypoints: Waypoint[] = COURSE_DEFINITION.waypoints
-  .map((h) => {
-    const projection = projectOnCourse(h.lat, h.lng);
-    return { ...h, metres: projection.metres, offsetM: projection.offsetM };
-  })
-  .sort((a, b) => a.metres - b.metres);
-
-export const COURSE: Course = {
-  id: COURSE_DEFINITION.id,
-  name: COURSE_DEFINITION.name,
-  official: COURSE_DEFINITION.official,
-  warning: COURSE_DEFINITION.warning,
-  geojson,
-  lengthMetres,
-  waypoints,
-};
+export const MAX_USER_OFFSET_M = 600;
 
 export interface Projection {
   metres: number;
@@ -42,8 +21,8 @@ export interface Projection {
   lng: number;
 }
 
-export function projectOnCourse(lat: number, lng: number): Projection {
-  const snap = nearestPointOnLine(geojson, point([lng, lat]), { units: "kilometers" });
+export function projectOnCourse(course: Course, lat: number, lng: number): Projection {
+  const snap = nearestPointOnLine(course.geojson, point([lng, lat]), { units: "kilometers" });
   const [snapLng, snapLat] = snap.geometry.coordinates;
   return {
     metres: (snap.properties.location ?? 0) * 1000,
@@ -53,17 +32,17 @@ export function projectOnCourse(lat: number, lng: number): Projection {
   };
 }
 
-export function pointAtMetre(metres: number): { lat: number; lng: number } {
-  const clamped = Math.min(Math.max(metres, 0), lengthMetres);
-  const p = along(geojson, clamped / 1000, { units: "kilometers" });
+export function pointAtMetre(course: Course, metres: number): { lat: number; lng: number } {
+  const clamped = Math.min(Math.max(metres, 0), course.lengthMetres);
+  const p = along(course.geojson, clamped / 1000, { units: "kilometers" });
   const [lng, lat] = p.geometry.coordinates;
   return { lat, lng };
 }
 
-export function nearestWaypoint(metres: number): Waypoint | null {
+export function nearestWaypoint(course: Course, metres: number): Waypoint | null {
   let best: Waypoint | null = null;
   let bestDistance = Infinity;
-  for (const h of COURSE.waypoints) {
+  for (const h of course.waypoints) {
     const d = Math.abs(h.metres - metres);
     if (d < bestDistance) {
       bestDistance = d;
@@ -81,19 +60,20 @@ export interface CourseReference {
 }
 
 export function describePosition(
+  course: Course,
   metres: number,
   subject: "it" | "you" = "it",
   t: Translator = inSpanish,
 ): CourseReference {
-  if (COURSE.waypoints.length === 0) return { phrase: "", waypoint: null };
+  if (course.waypoints.length === 0) return { phrase: "", waypoint: null };
 
-  const near = nearestWaypoint(metres);
+  const near = nearestWaypoint(course, metres);
   if (near && Math.abs(near.metres - metres) <= WAYPOINT_RADIUS_M) {
     return { phrase: t(`ref.${subject}.at`, { a: near.name }), waypoint: near };
   }
 
-  const previous = [...COURSE.waypoints].reverse().find((h) => h.metres <= metres) ?? null;
-  const next = COURSE.waypoints.find((h) => h.metres > metres) ?? null;
+  const previous = [...course.waypoints].reverse().find((h) => h.metres <= metres) ?? null;
+  const next = course.waypoints.find((h) => h.metres > metres) ?? null;
 
   if (previous && next) {
     return { phrase: t(`ref.${subject}.between`, { a: previous.short, b: next.short }), waypoint: next };
@@ -103,4 +83,34 @@ export function describePosition(
   return { phrase: "", waypoint: null };
 }
 
-export const MAX_USER_OFFSET_M = 600;
+export interface CourseDefinition {
+  id: string;
+  name: string;
+  official: boolean;
+  warning?: string | null;
+  geojson: Feature<LineString>;
+  waypoints: { id: string; name: string; short: string; kind: WaypointKind; lat: number; lng: number }[];
+}
+
+/**
+ * A course measured here, with turf, instead of by the backend: for the seed
+ * exporter and the tests. The app uses the metres the backend sends.
+ */
+export function measureCourse(definition: CourseDefinition): Course {
+  const base: Course = {
+    id: definition.id,
+    name: definition.name,
+    official: definition.official,
+    warning: definition.warning ?? undefined,
+    geojson: definition.geojson,
+    lengthMetres: turfLength(definition.geojson, { units: "kilometers" }) * 1000,
+    waypoints: [],
+  };
+  const waypoints = definition.waypoints
+    .map((h) => {
+      const projection = projectOnCourse(base, h.lat, h.lng);
+      return { ...h, metres: projection.metres, offsetM: projection.offsetM };
+    })
+    .sort((a, b) => a.metres - b.metres);
+  return { ...base, waypoints };
+}

@@ -6,12 +6,14 @@ import { slugId } from "@/components/admin/common";
 import { parseTeam, parseTeamUser } from "@/lib/api/admin";
 import { parseAdminBusinesses, parseBusinesses } from "@/lib/api/businesses";
 import { DEV_API, apiUrl, resolveApiBase } from "@/lib/api/client";
+import { parseCourse } from "@/lib/api/course";
 import { parseDensity } from "@/lib/api/density";
 import { parsePhotos, parsePushStatus, parseUploadGrant } from "@/lib/api/photos";
 import { positionForApi } from "@/lib/api/positions";
 import { parseProgress, parseSchedule } from "@/lib/api/schedule";
 import { parseParadeState } from "@/lib/api/state";
 import type { PositionInput } from "@/lib/types";
+import { SAMPLE_COURSE, SAMPLE_COURSE_API } from "@/test/course";
 
 function quietly<T>(f: () => T): T {
   const original = console.warn;
@@ -102,7 +104,9 @@ const EVENT_API = {
 };
 
 const SCHEDULE_API = {
-  parades: [{ id: "d31-1", name: "Años Viejos", date: "2026-12-31", startTime: "14:00", state: "scheduled" }],
+  parades: [
+    { id: "d31-1", name: "Años Viejos", date: "2026-12-31", startTime: "14:00", state: "scheduled", courseId: "d31" },
+  ],
   events: [EVENT_API, { ...EVENT_API, id: "tasca-1", category: "tasca", endTime: "22:00", lat: null, lng: null }],
   today: "2026-12-31",
   currentId: "d31-1",
@@ -347,5 +351,42 @@ describe("the admin panel's data from the API", () => {
     assert.equal(slugId("Desfile Magno", ["desfile-magno", "desfile-magno-2"]), "desfile-magno-3");
     assert.equal(slugId("¡¡!!", []), "item");
     assert.match(slugId("x".repeat(80), []), /^[a-z0-9][a-z0-9-]{0,39}$/);
+  });
+});
+
+describe("the course from the API", () => {
+  it("is read field by field, with the metres the backend measured", () => {
+    const course = parseCourse(SAMPLE_COURSE_API);
+    assert.equal(course.id, SAMPLE_COURSE.id);
+    assert.equal(course.lengthMetres, SAMPLE_COURSE.lengthMetres);
+    assert.equal(course.warning, SAMPLE_COURSE.warning);
+    assert.deepEqual(course.waypoints, SAMPLE_COURSE.waypoints);
+    assert.deepEqual(course.geojson.geometry.coordinates, SAMPLE_COURSE.geojson.geometry.coordinates);
+  });
+
+  it("takes a bare LineString, sorts the waypoints and drops an unknown kind", () => {
+    const [first, second] = SAMPLE_COURSE.waypoints;
+    const course = quietly(() =>
+      parseCourse({
+        ...SAMPLE_COURSE_API,
+        warning: null,
+        geojson: SAMPLE_COURSE.geojson.geometry,
+        waypoints: [second, first, { ...first, id: "odd", kind: "bar" }],
+      }),
+    );
+    assert.equal(course.geojson.type, "Feature");
+    assert.equal(course.warning, undefined);
+    assert.deepEqual(
+      course.waypoints.map((w) => w.id),
+      [first.id, second.id],
+    );
+  });
+
+  it("fails without a line", () => {
+    assert.throws(() => parseCourse({ ...SAMPLE_COURSE_API, geojson: { type: "Point", coordinates: [1, 2] } }));
+    assert.throws(() =>
+      parseCourse({ ...SAMPLE_COURSE_API, geojson: { type: "LineString", coordinates: [[-77.28, 1.21]] } }),
+    );
+    assert.throws(() => parseCourse({ ...SAMPLE_COURSE_API, lengthM: "4 km" }));
   });
 });

@@ -112,7 +112,7 @@ app are in Spanish).
 
 | Scope | What it covers |
 |---|---|
-| `course` | The course and the 1D projection (`apps/web/src/lib/course.ts`, `apps/web/src/data/carnival-course.ts`) |
+| `course` | The course and the 1D projection (`apps/web/src/lib/course.ts`, `useCourse`, the backend's courses) |
 | `eta` | The ETA calculation and its states (`apps/web/src/lib/eta.ts`, `EtaBar`) |
 | `map` | MapLibre, layers, markers (`ParadeMap`, `MapScreen`) |
 | `density` | The crowd map |

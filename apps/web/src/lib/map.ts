@@ -11,6 +11,9 @@ export const TILES_BOUNDS: LngLatBoundsLike = [
   [-77.23, 1.26],
 ];
 
+// The centre of Pasto, for a map opened before any course is known.
+export const PASTO_CENTRE: [number, number] = [-77.2811, 1.2136];
+
 export const ZOOM_MIN = 12;
 export const ZOOM_MAX = 19;
 

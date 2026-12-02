@@ -10,8 +10,8 @@ import { LEVEL_COLOR, type Density } from "@/lib/density";
 import { noSignal } from "@/lib/eta";
 import { timeAgo } from "@/lib/format";
 import { mapStyle, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
-import { pointAtMetre, COURSE } from "@/lib/course";
-import { POSTS, type ParadeState, type Post, type WaypointKind } from "@/lib/types";
+import { pointAtMetre } from "@/lib/course";
+import { POSTS, type Course, type ParadeState, type Post, type WaypointKind } from "@/lib/types";
 import type { UserLocation } from "@/lib/hooks/useUserLocation";
 
 const NAME_LABEL: Record<Post, string> = { head: "Cabeza", middle: "Mitad", tail: "Cola" };
@@ -83,6 +83,7 @@ export type Framing =
   | { mode: "point"; lat: number; lng: number; nonce: number };
 
 interface Props {
+  course: Course;
   state: ParadeState | null;
   points: MapPoint[];
   density: Density | null;
@@ -96,9 +97,9 @@ interface Props {
   meetingM?: number | null;
 }
 
-function courseBounds(): LngLatBoundsLike {
+function courseBounds(course: Course): LngLatBoundsLike {
   const b = new maplibregl.LngLatBounds();
-  for (const c of COURSE.geojson.geometry.coordinates) b.extend([c[0], c[1]]);
+  for (const c of course.geojson.geometry.coordinates) b.extend([c[0], c[1]]);
   return b;
 }
 
@@ -110,12 +111,12 @@ const EMPTY_LINE: Feature<LineString> = {
   geometry: { type: "LineString", coordinates: [] },
 };
 
-function stretch(fromM: number, toM: number): Feature<LineString> {
-  const a = Math.max(0, Math.min(fromM, COURSE.lengthMetres));
-  const b = Math.max(0, Math.min(toM, COURSE.lengthMetres));
+function stretch(course: Course, fromM: number, toM: number): Feature<LineString> {
+  const a = Math.max(0, Math.min(fromM, course.lengthMetres));
+  const b = Math.max(0, Math.min(toM, course.lengthMetres));
   if (b - a < 1) return EMPTY_LINE;
   try {
-    return lineSliceAlong(COURSE.geojson, a / 1000, b / 1000, { units: "kilometers" });
+    return lineSliceAlong(course.geojson, a / 1000, b / 1000, { units: "kilometers" });
   } catch {
     return EMPTY_LINE;
   }
@@ -127,6 +128,7 @@ function headLabel(ts: number, now: number, off: boolean): string {
 }
 
 export default function ParadeMap({
+  course,
   state,
   points,
   density,
@@ -152,7 +154,12 @@ export default function ParadeMap({
   const onPoint = useRef(onPointPicked);
   const onPointClickRef = useRef(onPointClick);
   const marking = useRef(pickingPoint);
+  // Read by the effects that must not run again when the course changes.
+  const courseRef = useRef(course);
+  // The course the map was last framed on: another one (another day) is framed again.
+  const framedCourse = useRef(course.id);
 
+  courseRef.current = course;
   onPoint.current = onPointPicked;
   onPointClickRef.current = onPointClick;
   marking.current = pickingPoint;
@@ -163,7 +170,7 @@ export default function ParadeMap({
     const m = new maplibregl.Map({
       container: container.current,
       style: mapStyle(),
-      bounds: courseBounds(),
+      bounds: courseBounds(courseRef.current),
       fitBoundsOptions: { padding: 56 },
       maxBounds: TILES_BOUNDS,
       minZoom: ZOOM_MIN,
@@ -183,7 +190,7 @@ export default function ParadeMap({
 
     m.on("load", () => {
       m.addSource("crowd", { type: "geojson", data: EMPTY_COLLECTION });
-      m.addSource("course", { type: "geojson", data: COURSE.geojson });
+      m.addSource("course", { type: "geojson", data: courseRef.current.geojson });
 
       m.addLayer({
         id: "crowd",
@@ -326,46 +333,57 @@ export default function ParadeMap({
 
     const head = state.positions.head;
     if (!head) {
-      missingSource.setData(stretch(0, COURSE.lengthMetres));
+      missingSource.setData(stretch(course, 0, course.lengthMetres));
       paradeSource.setData(EMPTY_LINE);
       return;
     }
 
-    missingSource.setData(stretch(head.metres, COURSE.lengthMetres));
-    paradeSource.setData(stretch(state.positions.tail?.metres ?? 0, head.metres));
-  }, [state, mapReady]);
+    missingSource.setData(stretch(course, head.metres, course.lengthMetres));
+    paradeSource.setData(stretch(course, state.positions.tail?.metres ?? 0, head.metres));
+  }, [state, course, mapReady]);
 
   useEffect(() => {
     const m = map.current;
     if (!m || !ready.current) return;
 
-    for (const h of COURSE.waypoints) {
-      if (waypointMarkers.current.has(h.id)) continue;
+    (m.getSource("course") as maplibregl.GeoJSONSource | undefined)?.setData(course.geojson);
+    if (framedCourse.current !== course.id) {
+      framedCourse.current = course.id;
+      m.fitBounds(courseBounds(course), { padding: 56, duration: 600 });
+    }
 
+    // Another course brings other waypoints: the old ones go.
+    for (const marker of waypointMarkers.current.values()) marker.remove();
+    waypointMarkers.current.clear();
+    for (const h of course.waypoints) {
       const el = document.createElement("div");
       el.className = "waypoint";
       el.setAttribute("role", "img");
       el.setAttribute("aria-label", h.name);
       el.title = h.name;
+      // The icon is ours; the name comes from the panel, so it goes in as text, never as HTML.
       el.innerHTML =
         `<span class="waypoint__icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" ` +
         `stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ` +
-        `aria-hidden="true">${WAYPOINT_ICON[h.kind]}</svg></span>` +
-        `<span class="waypoint__name">${h.short}</span>`;
+        `aria-hidden="true">${WAYPOINT_ICON[h.kind]}</svg></span>`;
+      const name = document.createElement("span");
+      name.className = "waypoint__name";
+      name.textContent = h.short;
+      el.append(name);
 
       waypointMarkers.current.set(
         h.id,
         new maplibregl.Marker({ element: el }).setLngLat([h.lng, h.lat]).addTo(m),
       );
     }
-  }, [mapReady]);
+  }, [course, mapReady]);
 
   useEffect(() => {
     const show = zoom >= LABELS_ZOOM;
     for (const marker of waypointMarkers.current.values()) {
       marker.getElement().classList.toggle("waypoint--unnamed", !show);
     }
-  }, [zoom, mapReady]);
+  }, [zoom, course, mapReady]);
 
   useEffect(() => {
     const m = map.current;
@@ -425,11 +443,11 @@ export default function ParadeMap({
     source.setData({
       type: "FeatureCollection",
       features: density.bins.map((b) => ({
-        ...stretch(b.fromM, b.toM),
+        ...stretch(course, b.fromM, b.toM),
         properties: { level: b.level, count: b.count },
       })),
     } as FeatureCollection);
-  }, [density, mapReady]);
+  }, [density, course, mapReady]);
 
   useEffect(() => {
     const m = map.current;
@@ -462,7 +480,7 @@ export default function ParadeMap({
     meetingMarker.current?.remove();
     meetingMarker.current = null;
     if (meetingM === null) return;
-    const { lat, lng } = pointAtMetre(meetingM);
+    const { lat, lng } = pointAtMetre(courseRef.current, meetingM);
     const el = document.createElement("div");
     el.className = "meeting-marker";
     el.setAttribute("role", "img");
@@ -480,7 +498,7 @@ export default function ParadeMap({
     if (!m || !framing) return;
 
     if (framing.mode === "all") {
-      m.fitBounds(courseBounds(), { padding: 56, duration: 600 });
+      m.fitBounds(courseBounds(courseRef.current), { padding: 56, duration: 600 });
       return;
     }
     if (framing.mode === "me" && location) {

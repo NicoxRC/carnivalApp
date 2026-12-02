@@ -165,6 +165,12 @@ const TEXTS = {
   "map.remove": { es: "Quitar", en: "Remove" },
   "map.menu": { es: "Menú", en: "Menu" },
   "map.provisionalTag": { es: "Trazado provisional", en: "Provisional route" },
+  "course.loading": { es: "Cargando la senda…", en: "Loading the route…" },
+  "course.failed": {
+    es: "No pudimos cargar la senda del desfile. Revisá tu conexión.",
+    en: "We couldn't load the parade route. Check your connection.",
+  },
+  "course.retry": { es: "Reintentar", en: "Try again" },
   "menu.layers": { es: "Qué ver en el mapa", en: "What to show on the map" },
   "menu.language": { es: "Idioma", en: "Language" },
   "menu.privacy": { es: "Qué datos usa la app", en: "What data the app uses" },
@@ -322,6 +328,10 @@ const TEXTS = {
   "parades.hide": { es: "Ocultar recorrido", en: "Hide route log" },
   "parades.notYet": { es: "todavía no", en: "not yet" },
   "parades.empty": { es: "No hay nada programado.", en: "Nothing scheduled." },
+  "parades.course": { es: "{name} · {km} km", en: "{name} · {km} km" },
+  "parades.showCourse": { es: "Ver mapa del recorrido", en: "See the route map" },
+  "parades.hideCourse": { es: "Ocultar mapa", en: "Hide map" },
+  "parades.courseMap": { es: "Mapa del recorrido: {name}", en: "Route map: {name}" },
 
   "photos.title": { es: "Fotos", en: "Photos" },
   "photos.sub": { es: "Subí las tuyas y mirá las de todo el mundo", en: "Upload yours and see everyone's" },

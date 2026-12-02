@@ -1,5 +1,6 @@
+import { parseCourse } from "../src/lib/api/course";
 import { positionForApi } from "../src/lib/api/positions";
-import { COURSE } from "../src/lib/course";
+import type { Course } from "../src/lib/types";
 import { REPORT_INTERVAL_MS, ParadeSimulator } from "../src/lib/simulation/engine";
 
 const LOCAL_URL = "http://localhost:8000";
@@ -65,12 +66,9 @@ function parseArgs(argv: string[]): Options {
 
 const opts = parseArgs(process.argv.slice(2));
 
-const sim = new ParadeSimulator({
-  speedKmh: opts.speed,
-  gapM: opts.gap,
-  stops: opts.stops,
-  startM: opts.start,
-});
+// Set by `start`, once the course of the current parade is read from the backend.
+let course: Course;
+let sim: ParadeSimulator;
 
 const endpoint = `${opts.url}/api/positions`;
 let token: string | null = null;
@@ -78,9 +76,10 @@ let sent = 0;
 let failed = 0;
 let running = true;
 
-console.log(`
+function printBanner() {
+  console.log(`
 Onde — simulator
-  course   : ${COURSE.name} (${(COURSE.lengthMetres / 1000).toFixed(2)} km)
+  course   : ${course.name} (${(course.lengthMetres / 1000).toFixed(2)} km)
   target   : ${endpoint} (the current parade)
   user     : ${opts.email}
   speed    : ${opts.speed} km/h
@@ -90,6 +89,7 @@ Onde — simulator
 
 Ctrl+C to stop.
 `);
+}
 
 async function messageOf(res: Response): Promise<string> {
   const text = await res.text().catch(() => "");
@@ -151,8 +151,8 @@ async function send() {
   }
 
   const km = (sim.advanceM / 1000).toFixed(2);
-  const total = (COURSE.lengthMetres / 1000).toFixed(2);
-  const pct = Math.round((sim.advanceM / COURSE.lengthMetres) * 100);
+  const total = (course.lengthMetres / 1000).toFixed(2);
+  const pct = Math.round((sim.advanceM / course.lengthMetres) * 100);
   console.log(
     `  ✓ ${new Date().toLocaleTimeString("en-GB")} · head ${km}/${total} km (${pct}%)${
       sim.isStopped ? " · STOPPED" : ""
@@ -165,7 +165,27 @@ async function send() {
   }
 }
 
+async function start() {
+  try {
+    const res = await fetch(`${opts.url}/api/course`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`${res.status} ${await messageOf(res)}`);
+    course = parseCourse(await res.json());
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(`  ✗ could not read the course from ${opts.url}: is the backend running (\`just dev\`)? (${msg})`);
+    process.exit(1);
+  }
+  sim = new ParadeSimulator(course, {
+    speedKmh: opts.speed,
+    gapM: opts.gap,
+    stops: opts.stops,
+    startM: opts.start,
+  });
+  printBanner();
+}
+
 async function loop() {
+  await start();
   while (running) {
     await send();
     if (!running) break;

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { EtaBar } from "@/components/EtaBar";
 import type { Eta } from "@/lib/eta";
 import { setLanguage } from "@/lib/i18n";
+import { SAMPLE_COURSE } from "@/test/course";
 
 const CASES: [Eta, string, string][] = [
   [
@@ -32,6 +33,7 @@ const CASES: [Eta, string, string][] = [
 function show(eta: Eta, extra: Partial<Parameters<typeof EtaBar>[0]> = {}) {
   return render(
     <EtaBar
+      course={SAMPLE_COURSE}
       eta={eta}
       state={null}
       connection="live"

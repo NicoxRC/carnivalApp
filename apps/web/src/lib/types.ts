@@ -72,6 +72,8 @@ export interface Parade {
   date: string;
   startTime: string;
   state: ParadeStatus;
+  // The course it walks: `GET /api/courses/{id}`.
+  courseId: string;
 }
 
 export const EVENT_CATEGORY_IDS = ["tasca", "stage", "cultural", "kids"] as const;

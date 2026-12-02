@@ -15,9 +15,11 @@ const API_ORIGIN = (() => {
   }
 })();
 
-const API_PATHS_WITH_FALLBACK = new Set(["/api/state", "/api/schedule", "/api/businesses"]);
+const API_PATHS_WITH_FALLBACK = new Set(["/api/state", "/api/schedule", "/api/businesses", "/api/course"]);
+// Any course by id (`/api/courses/{id}`): the schedule draws each day's.
+const API_PREFIXES_WITH_FALLBACK = ["/api/courses/"];
 
-const API_PRECACHE = ["/api/schedule", "/api/businesses"];
+const API_PRECACHE = ["/api/schedule", "/api/businesses", "/api/course"];
 const NOTIFICATION_ICON = "/icon-192.png";
 
 const PRECACHE = [
@@ -168,7 +170,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   if (API_ORIGIN && url.origin === API_ORIGIN) {
-    if (API_PATHS_WITH_FALLBACK.has(url.pathname)) {
+    if (
+      API_PATHS_WITH_FALLBACK.has(url.pathname) ||
+      API_PREFIXES_WITH_FALLBACK.some((prefix) => url.pathname.startsWith(prefix))
+    ) {
       event.respondWith(networkFirstWithFallback(req, CACHE_DATA).catch(() => Response.error()));
     }
     return;
