@@ -11,7 +11,7 @@ from app.repositories.state import StateMemory
 from app.repositories.users import UsersMemory
 from app.schemas.state import ParadeStateOut, PositionInput
 from app.seed import SEED_DIR, read_course
-from tests.conftest import MakeUser, auth
+from tests.conftest import COURSE_ID, MakeUser, auth
 
 NOW = datetime(2027, 1, 6, 15, 0, tzinfo=UTC)
 
@@ -42,7 +42,9 @@ def batch(course: Course, *items: dict[str, object], post: str | None = "head"):
 
 
 async def add_parade(parades: ParadesMemory, id: str = "d6-1", date: str = "2999-01-06") -> None:
-    await parades.save(id=id, name="Desfile Magno", date=date, start_time="10:00", course_id="c")
+    await parades.save(
+        id=id, name="Desfile Magno", date=date, start_time="10:00", course_id=COURSE_ID
+    )
 
 
 # --- schemas ---------------------------------------------------------------

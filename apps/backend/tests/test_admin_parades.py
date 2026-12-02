@@ -1,16 +1,21 @@
+from dataclasses import replace
+
 from fastapi.testclient import TestClient
 
 from app.domain.dates import today_in_pasto
 from app.repositories.courses import CoursesMemory
 from app.repositories.parades import ParadesMemory
-from tests.conftest import MakeUser, auth
+from app.repositories.push_subscriptions import PushSubscription, PushSubscriptionsMemory
+from tests.conftest import COURSE_ID, MakeUser, auth
 
 URL = "/api/admin/parades"
 BODY = {"name": " Desfile Magno ", "date": "2999-01-06", "startTime": "9:00"}
 
 
 async def add(parades: ParadesMemory, id: str = "d6-1", date: str = "2999-01-06") -> None:
-    await parades.save(id=id, name="Desfile Magno", date=date, start_time="10:00", course_id="c")
+    await parades.save(
+        id=id, name="Desfile Magno", date=date, start_time="10:00", course_id=COURSE_ID
+    )
 
 
 async def test_schedule_ok(client: TestClient, parades: ParadesMemory) -> None:
@@ -32,6 +37,7 @@ async def test_schedule_ok(client: TestClient, parades: ParadesMemory) -> None:
             "date": "2999-01-02",
             "startTime": "10:00",
             "state": "scheduled",
+            "courseId": COURSE_ID,
         },
         {
             "id": "d6-1",
@@ -39,6 +45,7 @@ async def test_schedule_ok(client: TestClient, parades: ParadesMemory) -> None:
             "date": "2999-01-06",
             "startTime": "10:00",
             "state": "scheduled",
+            "courseId": COURSE_ID,
         },
     ]
 
@@ -83,10 +90,11 @@ async def test_save_parade_ok(
         "date": "2999-01-06",
         "startTime": "09:00",
         "state": "scheduled",
+        "courseId": COURSE_ID,
     }
     stored = await parades.by_id("d6-1")
     assert stored is not None
-    assert stored.course_id == "provisional-pasto-course"
+    assert stored.course_id == COURSE_ID
 
     # Again with the same id: it changes it, and the state is not touched.
     await parades.set_state("d6-1", "in_progress", new_run=False)
@@ -216,3 +224,59 @@ async def test_delete_parade_fails(
         == 403
     )
     assert len(await parades.list()) == 1
+
+
+async def test_save_parade_with_course_ok(
+    client: TestClient,
+    parades: ParadesMemory,
+    courses: CoursesMemory,
+    subscriptions: PushSubscriptionsMemory,
+    make_user: MakeUser,
+) -> None:
+    headers = auth(await make_user("editor"))
+    sample = await courses.by_id(COURSE_ID)
+    assert sample is not None
+    await courses.save(replace(sample, id="d3"))
+    client.put(f"{URL}/d6-1", json={**BODY, "courseId": COURSE_ID}, headers=headers)
+    await subscriptions.save(
+        PushSubscription(
+            endpoint="https://push.example.com/a",
+            p256dh="k",
+            auth="a",
+            parade_id="d6-1",
+            course_m=500,
+            threshold_min=10,
+        )
+    )
+
+    # Without `courseId` it keeps the one it had.
+    kept = client.put(f"{URL}/d6-1", json={**BODY, "name": "Otro"}, headers=headers)
+    assert kept.json()["courseId"] == COURSE_ID
+    assert subscriptions.rows
+
+    changed = client.put(f"{URL}/d6-1", json={**BODY, "courseId": "d3"}, headers=headers)
+
+    assert changed.status_code == 200
+    assert changed.json()["courseId"] == "d3"
+    # They were waiting at metres of the other course.
+    assert subscriptions.rows == {}
+
+
+async def test_save_parade_with_course_fails(
+    client: TestClient, parades: ParadesMemory, courses: CoursesMemory, make_user: MakeUser
+) -> None:
+    headers = auth(await make_user("editor"))
+    sample = await courses.by_id(COURSE_ID)
+    assert sample is not None
+    await courses.save(replace(sample, id="d3"))
+
+    unknown = client.put(f"{URL}/d6-1", json={**BODY, "courseId": "nowhere"}, headers=headers)
+    assert unknown.status_code == 400
+    assert unknown.json() == {"error": "No existe esa senda."}
+    assert await parades.list() == []
+
+    client.put(f"{URL}/d6-1", json={**BODY, "courseId": COURSE_ID}, headers=headers)
+    await parades.set_state("d6-1", "in_progress", new_run=False)
+    started = client.put(f"{URL}/d6-1", json={**BODY, "courseId": "d3"}, headers=headers)
+    assert started.status_code == 409
+    assert started.json() == {"error": "El desfile ya empezó: no se le puede cambiar la senda."}

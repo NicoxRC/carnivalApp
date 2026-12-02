@@ -11,6 +11,7 @@ from app.realtime import PostgresListener, get_broadcaster
 from app.routers import (
     accounts,
     admin_announcements,
+    admin_courses,
     admin_events,
     admin_parades,
     admin_users,
@@ -60,6 +61,7 @@ app.include_router(auth.router)
 app.include_router(accounts.router)
 app.include_router(admin_users.router)
 app.include_router(course.router)
+app.include_router(admin_courses.router)
 app.include_router(schedule.router)
 app.include_router(admin_parades.router)
 app.include_router(positions.router)

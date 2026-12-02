@@ -22,6 +22,8 @@ class Role(StrEnum):
 class Permission(StrEnum):
     PARADES_STATE = "parades:state"
     PARADES_EDIT = "parades:edit"
+    # Draw the courses and pick which one each parade walks.
+    COURSES_EDIT = "courses:edit"
     ANNOUNCEMENTS_MANAGE = "announcements:manage"
     USERS_VIEW = "users:view"
     USERS_MANAGE = "users:manage"
@@ -49,6 +51,7 @@ PERMISSIONS_BY_ROLE: dict[Role, frozenset[Permission]] = {
     Role.EDITOR: frozenset(
         {
             Permission.PARADES_EDIT,
+            Permission.COURSES_EDIT,
             Permission.SCHEDULE_EDIT,
             Permission.BUSINESSES_EDIT,
             Permission.METRICS_VIEW,

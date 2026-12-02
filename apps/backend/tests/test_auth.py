@@ -26,6 +26,7 @@ async def test_login_ok(client: TestClient, make_user: MakeUser) -> None:
         "roles": ["editor", "moderator"],
         "permissions": [
             "businesses:edit",
+            "courses:edit",
             "metrics:view",
             "parades:edit",
             "photos:moderate",

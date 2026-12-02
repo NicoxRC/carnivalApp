@@ -18,6 +18,8 @@ class ParadeOut(Schema):
     # HH:MM
     start_time: str
     state: ParadeState
+    # The course it walks: `GET /api/courses/{id}`.
+    course_id: str
 
 
 class EventOut(Schema):
@@ -50,6 +52,7 @@ def parade_out(parade: Parade) -> ParadeOut:
         date=parade.date,
         start_time=parade.start_time,
         state=parade.state,
+        course_id=parade.course_id,
     )
 
 

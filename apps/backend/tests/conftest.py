@@ -62,6 +62,8 @@ from app.seed import SEED_DIR, read_course  # noqa: E402
 from app.storage import DiskStorage, get_storage  # noqa: E402
 
 PASSWORD = "a long password"
+# The id of the sample course in `apps/backend/seed/course.json`.
+COURSE_ID = "provisional-pasto-course"
 # Small, so the test that reaches the cap on sign-ups does not hash 60 passwords.
 SIGNUP_LIMIT = 3
 # Argon2 is slow on purpose: hashed once for the whole suite.

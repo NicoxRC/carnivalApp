@@ -11,7 +11,7 @@ from app.repositories.announcements import AnnouncementsMemory
 from app.repositories.events import EventsMemory
 from app.repositories.parades import ParadesMemory
 from app.routers.state import state_events
-from tests.conftest import MakeUser, auth
+from tests.conftest import COURSE_ID, MakeUser, auth
 
 ANNOUNCEMENTS = "/api/admin/announcements"
 EVENTS = "/api/admin/events"
@@ -31,7 +31,7 @@ EVENT = {
 
 async def add_parade(parades: ParadesMemory) -> None:
     await parades.save(
-        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id="c"
+        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id=COURSE_ID
     )
 
 
