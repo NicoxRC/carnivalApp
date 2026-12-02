@@ -1,4 +1,5 @@
 import type { StyleSpecification } from "@maplibre/maplibre-react-native";
+import { isRunningInExpoGo } from "expo";
 import { isService } from "@onde/core/businesses";
 import { describePosition, MAX_USER_OFFSET_M } from "@onde/core/course";
 import { computeEta, type Eta } from "@onde/core/eta";
@@ -23,18 +24,27 @@ import { colors, fonts, mapColors, radius, spacing, type } from "@/theme";
 import { CrowdPanel } from "./crowd-panel";
 import { EtaBar } from "./eta-bar";
 import { LayersMenu } from "./layers-menu";
-import { ParadeMap, type Framing } from "./parade-map";
+import type { Framing, ParadeMap as ParadeMapComponent } from "./parade-map";
 import { PointCard } from "./point-card";
 import { LAYERS, pointsOf, type LayerId, type MapPoint } from "./points";
 import { Pill, Sheet } from "./ui";
 
 const NO_REPORT: Eta = { kind: "no_data", reason: "no_report" };
 
+// MapLibre is native and Expo Go does not have it. There the screen runs
+// without the base map, so the rest can be tried on any phone; the map itself
+// needs the development build. The map is only loaded outside Expo Go.
+const ParadeMap: typeof ParadeMapComponent | null = isRunningInExpoGo()
+  ? null
+  : // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded only where MapLibre exists
+    (require("./parade-map") as typeof import("./parade-map")).ParadeMap;
+
 /** The base map, once its files are ready on the phone. */
-function useMapStyle(): { style: StyleSpecification | null; failed: boolean } {
+function useMapStyle(enabled: boolean): { style: StyleSpecification | null; failed: boolean } {
   const [style, setStyle] = useState<StyleSpecification | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     prepareMapFiles().then(
       (files) => alive && setStyle(mapStyle(files)),
@@ -43,7 +53,7 @@ function useMapStyle(): { style: StyleSpecification | null; failed: boolean } {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [enabled]);
   return { style, failed };
 }
 
@@ -52,7 +62,7 @@ export function MapScreen() {
   const { t } = useLanguage();
   const { state, connection, clockOffsetMs } = useParadeState();
   const { course, failed: courseFailed, retry: retryCourse } = useCourse(state?.courseId);
-  const { style, failed: mapFailed } = useMapStyle();
+  const { style, failed: mapFailed } = useMapStyle(ParadeMap !== null);
   const { location, permission, request, setManual, clearManual } = useUserLocation(course);
   const localClock = useClock(5000);
   const [marking, setMarking] = useState(false);
@@ -110,7 +120,7 @@ export function MapScreen() {
   const reframe = (mode: "all" | "me" | "head") => setFraming({ mode, nonce: Date.now() });
   const goTo = (lat: number, lng: number) => setFraming({ mode: "point", lat, lng, nonce: Date.now() });
 
-  if (!course || (!style && !mapFailed)) {
+  if (!course || (ParadeMap && !style && !mapFailed)) {
     return <CourseMissing failed={courseFailed} onRetry={retryCourse} />;
   }
 
@@ -121,7 +131,12 @@ export function MapScreen() {
 
   return (
     <View style={styles.screen}>
-      {style && (
+      {!ParadeMap && (
+        <View style={styles.noMap}>
+          <Text style={styles.noMapText}>{t("map.needsDevBuild")}</Text>
+        </View>
+      )}
+      {ParadeMap && style && (
         <ParadeMap
           style={style}
           course={course}
@@ -344,6 +359,8 @@ const styles = StyleSheet.create({
   manual: { ...type.caption, fontFamily: fonts.bold, textAlign: "center" },
   link: { textDecorationLine: "underline", fontFamily: fonts.bold },
   barArea: { backgroundColor: colors.white },
+  noMap: { flex: 1, alignItems: "center", justifyContent: "center", padding: spacing.xl },
+  noMapText: { ...type.body, fontFamily: fonts.bold, color: colors.ink2, textAlign: "center", marginBottom: 160 },
   missing: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.paper2, padding: spacing.xl },
   missingBox: { alignItems: "center", gap: spacing.md },
   missingText: { ...type.body, fontFamily: fonts.bold, color: colors.ink2, textAlign: "center" },
