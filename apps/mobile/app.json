@@ -8,7 +8,10 @@
     "scheme": "onde",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -28,11 +31,24 @@
           "imageWidth": 120
         }
       ],
-      "expo-localization"
+      "expo-localization",
+      "@maplibre/maplibre-react-native",
+      "expo-sqlite",
+      "expo-asset",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Onde usa tu ubicación para decirte cuánto le falta al desfile para llegar a donde estás."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
     }
   }
 }

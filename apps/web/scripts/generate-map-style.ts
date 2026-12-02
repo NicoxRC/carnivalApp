@@ -42,6 +42,6 @@ const styleLayers = layers("protomaps", PAPER, { lang: "es" })
     return { ...c, layout };
   });
 
-const target = resolve(import.meta.dirname, "../src/data/map-style.json");
+const target = resolve(import.meta.dirname, "../../../packages/core/src/map-style.json");
 writeFileSync(target, JSON.stringify(styleLayers) + "\n");
 console.log(`✓ ${styleLayers.length} layers → ${target}`);

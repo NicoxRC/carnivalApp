@@ -14,7 +14,7 @@ import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
 import { savePreferences } from "@/lib/account";
 import type { Account, Preferences } from "@onde/core/api/accounts";
-import { isService } from "@onde/core/businesses";
+import { isService, offerActive } from "@onde/core/businesses";
 import { LEVEL_COLOR, BIN_M, MIN_USERS_GLOBAL } from "@onde/core/density";
 import { computeEta } from "@onde/core/eta";
 import { haversineDistance } from "@onde/core/geo";
@@ -28,8 +28,8 @@ import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
 import { SKIPPED_ONBOARDING, saveWantedAlert, type OnboardingResult } from "@/lib/onboarding";
-import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition } from "@onde/core/course";
-import type { Business, Course, ParadeState } from "@onde/core/types";
+import { MAX_USER_OFFSET_M, nearestWaypoint, pointAtMetre, describePosition } from "@onde/core/course";
+import type { Business } from "@onde/core/types";
 
 const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
   ssr: false,
@@ -50,16 +50,6 @@ const HOME_SEEN_KEY = "sed:home-seen";
 const SAVE_PREFERENCES_AFTER_MS = 1500;
 const OFFER_RADIUS_M = 300;
 
-function offerActive(c: Business, state: ParadeState | null, course: Course | null): boolean {
-  if (!c.plan || !c.offer) return false;
-  if (c.offerTiming === "always") return true;
-  if (!course) return false;
-  const front = projectOnCourse(course, c.lat, c.lng).metres;
-  const head = state?.positions.head?.metres ?? null;
-  const tail = state?.positions.tail?.metres ?? head;
-  if (c.offerTiming === "before") return head === null || head < front;
-  return tail !== null && tail > front;
-}
 
 function preferencesOf(result: OnboardingResult): Preferences {
   return {

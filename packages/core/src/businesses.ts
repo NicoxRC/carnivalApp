@@ -1,8 +1,12 @@
+import { projectOnCourse } from "./course";
 import type {
+  Business,
   BusinessCategory,
   ServiceCategory,
   OfferTiming,
   BusinessPlan,
+  Course,
+  ParadeState,
 } from "./types";
 
 export const BUSINESS_CATEGORIES: Record<BusinessCategory, string> = {
@@ -46,3 +50,18 @@ export const OFFER_TIMINGS: Record<OfferTiming, string> = {
   before: "Solo antes de que pase el desfile",
   after: "Solo después de que pase el desfile",
 };
+
+/**
+ * Whether a business's offer shows now: "before" until the parade passes in
+ * front of it, "after" once it has, "always" always.
+ */
+export function offerActive(c: Business, state: ParadeState | null, course: Course | null): boolean {
+  if (!c.plan || !c.offer) return false;
+  if (c.offerTiming === "always") return true;
+  if (!course) return false;
+  const front = projectOnCourse(course, c.lat, c.lng).metres;
+  const head = state?.positions.head?.metres ?? null;
+  const tail = state?.positions.tail?.metres ?? head;
+  if (c.offerTiming === "before") return head === null || head < front;
+  return tail !== null && tail > front;
+}

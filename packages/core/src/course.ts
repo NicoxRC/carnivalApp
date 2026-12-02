@@ -1,5 +1,6 @@
 import along from "@turf/along";
 import turfLength from "@turf/length";
+import lineSliceAlong from "@turf/line-slice-along";
 import nearestPointOnLine from "@turf/nearest-point-on-line";
 import { point } from "@turf/helpers";
 import type { Feature, LineString } from "geojson";
@@ -37,6 +38,28 @@ export function pointAtMetre(course: Course, metres: number): { lat: number; lng
   const p = along(course.geojson, clamped / 1000, { units: "kilometers" });
   const [lng, lat] = p.geometry.coordinates;
   return { lat, lng };
+}
+
+export const EMPTY_LINE: Feature<LineString> = {
+  type: "Feature",
+  properties: {},
+  geometry: { type: "LineString", coordinates: [] },
+};
+
+/**
+ * The piece of the course between two metres, to draw it: the stretch the
+ * parade covers, the one still ahead, a crowd bin. Empty when it is shorter
+ * than a metre.
+ */
+export function stretch(course: Course, fromM: number, toM: number): Feature<LineString> {
+  const a = Math.max(0, Math.min(fromM, course.lengthMetres));
+  const b = Math.max(0, Math.min(toM, course.lengthMetres));
+  if (b - a < 1) return EMPTY_LINE;
+  try {
+    return lineSliceAlong(course.geojson, a / 1000, b / 1000, { units: "kilometers" });
+  } catch {
+    return EMPTY_LINE;
+  }
 }
 
 export function nearestWaypoint(course: Course, metres: number): Waypoint | null {

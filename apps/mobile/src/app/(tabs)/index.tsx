@@ -1,7 +1,5 @@
-import { EmptyScreen } from "@/components/empty-screen";
-import { useLanguage } from "@/i18n";
+import { MapScreen } from "@/screens/map";
 
 export default function MapTab() {
-  const { t } = useLanguage();
-  return <EmptyScreen title={t("nav.map")} />;
+  return <MapScreen />;
 }

@@ -166,6 +166,21 @@ const TEXTS = {
   "map.remove": { es: "Quitar", en: "Remove" },
   "map.menu": { es: "Menú", en: "Menu" },
   "map.provisionalTag": { es: "Trazado provisional", en: "Provisional route" },
+  "map.label": { es: "Mapa del desfile", en: "Parade map" },
+  "map.you": { es: "Tu ubicación", en: "Your location" },
+  "map.post.head": { es: "Cabeza", en: "Head" },
+  "map.post.middle": { es: "Mitad", en: "Middle" },
+  "map.post.tail": { es: "Cola", en: "Tail" },
+  "map.headHere": { es: "Va por acá · {ago}", en: "It's here · {ago}" },
+  "map.headNoSignal": { es: "sin señal", en: "no signal" },
+  "map.locationDenied": {
+    es: "No diste permiso de ubicación. Podés marcar tu punto en el mapa.",
+    en: "You didn't allow location. You can mark your spot on the map.",
+  },
+  "map.locationError": {
+    es: "No se pudo leer el GPS. Podés marcar tu punto en el mapa.",
+    en: "Couldn't read the GPS. You can mark your spot on the map.",
+  },
   "course.loading": { es: "Cargando la senda…", en: "Loading the route…" },
   "course.failed": {
     es: "No pudimos cargar la senda del desfile. Revisá tu conexión.",

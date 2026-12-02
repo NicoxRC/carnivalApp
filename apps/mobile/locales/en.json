@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Onde uses your location to tell you how long until the parade reaches you."
+  }
+}
