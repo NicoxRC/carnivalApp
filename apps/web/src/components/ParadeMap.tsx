@@ -1,31 +1,20 @@
 "use client";
 
-import lineSliceAlong from "@turf/line-slice-along";
 import * as maplibregl from "maplibre-gl";
 import { type LngLatBoundsLike, type Map as MapGL, type Marker } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import type { Feature, FeatureCollection, LineString } from "geojson";
+import type { FeatureCollection } from "geojson";
 
 import { LEVEL_COLOR, type Density } from "@onde/core/density";
 import { noSignal } from "@onde/core/eta";
 import { timeAgo } from "@onde/core/format";
 import { mapStyle, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
-import { pointAtMetre } from "@onde/core/course";
-import { POSTS, type Course, type ParadeState, type Post, type WaypointKind } from "@onde/core/types";
+import { EMPTY_LINE, pointAtMetre, stretch } from "@onde/core/course";
+import { pointColor, pointIcon, WAYPOINT_ICON } from "@onde/core/map-icons";
+import { POSTS, type Course, type ParadeState, type Post } from "@onde/core/types";
 import type { UserLocation } from "@/lib/hooks/useUserLocation";
 
 const NAME_LABEL: Record<Post, string> = { head: "Cabeza", middle: "Mitad", tail: "Cola" };
-
-const WAYPOINT_ICON: Record<WaypointKind, string> = {
-  church: '<path d="M12 2v3M10.5 3.5h3M12 5 7 9v12h10V9z"/>',
-  mall: '<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>',
-  school: '<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v5c0 1 2 2 5 2s5-1 5-2v-5"/>',
-  university: '<path d="M3 9l9-4 9 4-9 4z"/><path d="M7 11v5c0 1 2 2 5 2s5-1 5-2v-5"/>',
-  square: '<path d="M4 20h16M7 20V9l5-4 5 4v11"/><path d="M10 20v-5h4v5"/>',
-  park: '<path d="M12 3 7 12h10zM12 8l-4 7h8z"/><path d="M12 15v6"/>',
-  stadium: '<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.6"/>',
-  hospital: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
-};
 
 const LABELS_ZOOM = 13.6;
 
@@ -45,38 +34,6 @@ export interface MapPoint {
   whatsapp?: string | null;
   link?: string | null;
 }
-
-const BUSINESS_COLOR = "#2fa898";
-
-const SERVICE_COLOR = "#3b3a7a";
-
-const POINT_COLOR: Record<string, string> = {
-  stage: "#e43c2f",
-  toilet: SERVICE_COLOR,
-  water: SERVICE_COLOR,
-  first_aid: "#c0271b",
-  police: SERVICE_COLOR,
-  road_closure: "#8a5a00",
-};
-
-const POINT_ICON: Record<string, string> = {
-  stage: '<path d="M4 18V9l8-5 8 5v9z"/>',
-  restaurant: '<path d="M7 2v9M5 2v5a2 2 0 0 0 4 0V2M7 11v11M17 2c-1.5 1-2 3-2 5s.5 3 2 3v12"/>',
-  tasca: '<path d="M5 3h14l-6 8v7h3v3H8v-3h3v-7z"/>',
-  cafe: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 9h2a2.5 2.5 0 0 1 0 5h-2M6 2v3M10 2v3M14 2v3"/>',
-  ice_cream: '<path d="M8 9a4 4 0 1 1 8 0zM7.5 10h9L12 22z"/>',
-  bakery: '<path d="M4 12c0-3 2-5 4-5h8c2 0 4 2 4 5v2a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM9 8v9M15 8v9"/>',
-  shop: '<path d="M4 9h16v10H4zM4 9l1.5-5h13L20 9M9 19v-5h6v5"/>',
-  bar: '<path d="M9 3h6v4c0 1-1 2-1 3v10h-4V10c0-1-1-2-1-3zM9 7h6"/>',
-  pharmacy: '<path d="M5 5h14v14H5zM12 8v8M8 12h8"/>',
-  toilet: '<circle cx="8" cy="5" r="2"/><circle cx="16" cy="5" r="2"/><path d="M8 9v11M5.5 13h5M16 9l-2.5 6h5zM16 15v5"/>',
-  water: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-  first_aid: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
-  police: '<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/>',
-  road_closure: '<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
-};
-
-const DEFAULT_ICON = '<circle cx="12" cy="12" r="7"/>';
 
 export type Framing =
   | { mode: "all" | "me" | "head"; nonce: number }
@@ -104,23 +61,6 @@ function courseBounds(course: Course): LngLatBoundsLike {
 }
 
 const EMPTY_COLLECTION: FeatureCollection = { type: "FeatureCollection", features: [] };
-
-const EMPTY_LINE: Feature<LineString> = {
-  type: "Feature",
-  properties: {},
-  geometry: { type: "LineString", coordinates: [] },
-};
-
-function stretch(course: Course, fromM: number, toM: number): Feature<LineString> {
-  const a = Math.max(0, Math.min(fromM, course.lengthMetres));
-  const b = Math.max(0, Math.min(toM, course.lengthMetres));
-  if (b - a < 1) return EMPTY_LINE;
-  try {
-    return lineSliceAlong(course.geojson, a / 1000, b / 1000, { units: "kilometers" });
-  } catch {
-    return EMPTY_LINE;
-  }
-}
 
 function headLabel(ts: number, now: number, off: boolean): string {
   if (off) return "sin señal";
@@ -399,7 +339,7 @@ export default function ParadeMap({
 
     for (const p of points) {
       if (pointMarkers.current.has(p.id)) continue;
-      const color = POINT_COLOR[p.category] ?? BUSINESS_COLOR;
+      const color = pointColor(p.category);
       const el = document.createElement("button");
       el.type = "button";
       el.className = "map-point";
@@ -409,7 +349,7 @@ export default function ParadeMap({
       el.innerHTML =
         `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${color}" ` +
         `stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-        `${POINT_ICON[p.category] ?? DEFAULT_ICON}</svg>`;
+        `${pointIcon(p.category)}</svg>`;
 
       el.addEventListener("click", (ev) => {
         ev.stopPropagation();

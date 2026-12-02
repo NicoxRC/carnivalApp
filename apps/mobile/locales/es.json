@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Onde usa tu ubicación para decirte cuánto le falta al desfile para llegar a donde estás."
+  }
+}

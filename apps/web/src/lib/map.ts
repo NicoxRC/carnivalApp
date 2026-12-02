@@ -2,7 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import { type LngLatBoundsLike } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 
-import baseLayers from "@/data/map-style.json";
+import baseLayers from "@onde/core/map-style.json";
 
 export const TILES_URL = process.env.NEXT_PUBLIC_MAP_PMTILES || "/map/pasto.pmtiles";
 

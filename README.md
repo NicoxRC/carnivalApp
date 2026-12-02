@@ -197,7 +197,7 @@ mass-market app.
   visit and cuts from the cache the pieces the viewer asks for. Tested: with the network
   cut the map draws completely.
 - **The style** (paper colours, without the base map's points of interest) is generated
-  with `npm run map:style` and versioned in `apps/web/src/data/map-style.json`, so the style
+  with `npm run map:style` and versioned in `packages/core/src/map-style.json` (the app uses it too), so the style
   library is not sent to the phone.
 - **MapLibre's worker** is copied from `node_modules` to `apps/web/public/map/` before every `dev`
   and `build` (`npm run map:worker`): since version 6 it is not embedded.
@@ -488,7 +488,6 @@ apps/
         api/                  the backend client and the panel's response checks
         hooks/                live state, schedule, businesses, crowd map, GPS, session
         *.test.ts             tests (npm test)
-      data/                   the course and the map style
     scripts/                simulate, generate style/icons/keys, copy worker; backend helpers
     public/sw.js            service worker: offline, map and push notifications
     public/map/             Pasto tiles and label fonts

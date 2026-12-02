@@ -64,7 +64,7 @@ npm run lint         # ESLint (Next's rules), no warnings allowed
 npm run preview      # serves the static build (out/) the way Cloudflare does, after npm run build
 npm test             # tests (Vitest + Testing Library, jsdom): src/**/*.test.{ts,tsx}
 npm run simulate     # moves a fake parade on the backend (as simulator@local, see just seed)
-npm run map:style    # regenerates src/data/map-style.json (base map colours)
+npm run map:style    # regenerates packages/core/src/map-style.json (base map colours, shared with the app)
 npm run push:keys    # generates the VAPID keys for push notifications
 npm run icons        # exports the PNGs from public/icon.svg
 ```
@@ -75,7 +75,7 @@ reaches it: `cp .env.example .env` points it to the deployed backend):
 ```bash
 npm install
 cp .env.example .env # once
-npx expo start       # dev server: scan the QR with Expo Go
+npx expo start       # dev server for the dev build (the map uses MapLibre, which Expo Go does not have)
 npm run typecheck    # types
 npm run lint         # ESLint (Expo's rules), no warnings allowed
 npm test             # tests (Jest + Testing Library): src/**/*.test.{ts,tsx}, never inside src/app
@@ -163,6 +163,8 @@ and update this table in the same PR.
 - **If you change logic in `eta.ts`, `course.ts` or `dates.ts`, add or adjust its test.**
 - **The base map is a file of our own** (`apps/web/public/map/pasto.pmtiles`). If it changes,
   `VERSION` in `apps/web/public/sw.js` has to be bumped.
+  The app bundles the same file and its fonts (`apps/mobile/src/map/files.ts`): it gets the
+  new map on its next build, not with an over-the-air update.
 - **The web and the app use the backend's HTTP contract as it is**: the same field names and
   values. `packages/core/src/api/` only checks the shape of what arrives; it does not rename
   anything.

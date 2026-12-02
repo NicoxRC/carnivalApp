@@ -60,3 +60,19 @@ export const type = {
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.ink },
   caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: colors.ink3 },
 } as const;
+
+// The map's own colours (design/BRAND.md, "Colour"). Points of interest are
+// told apart from the parade by shape too: rounded squares, not circles.
+export const mapColors = {
+  head: colors.head,
+  middle: colors.middle,
+  tail: colors.tail,
+  user: colors.user,
+  // The stretch already walked, and the one still ahead (dotted).
+  courseDone: "#cdbb9c",
+  courseAhead: colors.ink,
+  business: "#2fa898",
+  service: "#3b3a7a",
+  firstAid: colors.alert,
+  roadClosure: colors.warnText,
+} as const;
