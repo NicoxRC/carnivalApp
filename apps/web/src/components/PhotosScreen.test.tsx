@@ -41,7 +41,9 @@ describe("PhotosScreen", () => {
     choosePhoto(container);
 
     expect(await screen.findByText("¡Pay! Recibida. Sale en el muro cuando el equipo la apruebe.")).toBeTruthy();
-    const steps = calls.filter((c) => c.path !== "/api/photos").map((c) => `${c.method} ${c.path}`);
+    const steps = calls
+      .filter((c) => c.path !== "/api/photos" && c.path !== "/api/course")
+      .map((c) => `${c.method} ${c.path}`);
     expect(steps).toEqual([
       "POST /api/device",
       "POST /api/photos/uploads",

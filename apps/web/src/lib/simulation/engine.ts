@@ -1,5 +1,5 @@
-import { pointAtMetre, COURSE } from "@/lib/course";
-import type { PositionInput, Post } from "@/lib/types";
+import { pointAtMetre } from "@/lib/course";
+import type { Course, PositionInput, Post } from "@/lib/types";
 
 export interface SimulationOptions {
   speedKmh: number;
@@ -23,7 +23,10 @@ export class ParadeSimulator {
   private nextStopMs: number;
   private readonly options: SimulationOptions;
 
-  constructor(options: Partial<SimulationOptions> = {}) {
+  constructor(
+    private readonly course: Course,
+    options: Partial<SimulationOptions> = {},
+  ) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
     this.headMetres = this.options.startM;
     this.nextStopMs = Date.now() + this.randomInterval(60_000, 150_000);
@@ -42,7 +45,7 @@ export class ParadeSimulator {
   }
 
   get finished(): boolean {
-    return this.headMetres >= COURSE.lengthMetres;
+    return this.headMetres >= this.course.lengthMetres;
   }
 
   advance(dtSeconds: number, paradeId: string): PositionInput[] {
@@ -56,7 +59,7 @@ export class ParadeSimulator {
     if (!this.isStopped) {
       const factor = 0.8 + Math.random() * 0.4;
       const ms = (this.options.speedKmh / 3.6) * factor;
-      this.headMetres = Math.min(this.headMetres + ms * dtSeconds, COURSE.lengthMetres);
+      this.headMetres = Math.min(this.headMetres + ms * dtSeconds, this.course.lengthMetres);
     }
 
     return this.positions(paradeId);
@@ -70,7 +73,7 @@ export class ParadeSimulator {
     };
 
     return (Object.keys(metresByPost) as Post[]).map((post) => {
-      const { lat, lng } = pointAtMetre(metresByPost[post]);
+      const { lat, lng } = pointAtMetre(this.course, metresByPost[post]);
       const jitter = () => (Math.random() - 0.5) * 0.00008;
       return {
         paradeId,

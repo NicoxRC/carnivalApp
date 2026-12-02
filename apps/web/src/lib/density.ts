@@ -1,5 +1,3 @@
-import { COURSE } from "@/lib/course";
-
 export const BIN_M = 100;
 
 export const DENSITY_REPORT_INTERVAL_MS = 60_000;
@@ -25,8 +23,8 @@ export interface Density {
   serverTs: number;
 }
 
-export function binOfMetres(metres: number): number {
-  const clamped = Math.min(Math.max(metres, 0), COURSE.lengthMetres - 1);
+export function binOfMetres(metres: number, lengthMetres: number): number {
+  const clamped = Math.min(Math.max(metres, 0), lengthMetres - 1);
   return Math.floor(clamped / BIN_M);
 }
 

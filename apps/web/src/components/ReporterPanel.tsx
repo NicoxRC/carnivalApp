@@ -8,7 +8,8 @@ import type { SessionUser } from "@/lib/api/auth";
 import { shortDistance, timeAgo } from "@/lib/format";
 import { useClock } from "@/lib/hooks/useParadeState";
 import { SEND_INTERVAL_MS, ACCEPTABLE_ACCURACY_M, useReporting, type Reporting } from "@/lib/hooks/useReporting";
-import { projectOnCourse, describePosition, COURSE } from "@/lib/course";
+import { projectOnCourse, describePosition } from "@/lib/course";
+import { useCourse } from "@/lib/hooks/useCourse";
 import { useSession } from "@/lib/hooks/useSession";
 import type { Post } from "@/lib/types";
 
@@ -143,9 +144,11 @@ function ReportingView({
 function ActiveReporting({ r, now }: { r: Reporting; now: number }) {
   const [alert, setAlert] = useState<string | null>(null);
   const [waypoint, setWaypoint] = useState("");
+  // The current parade's: it is the one a reporter sends positions for.
+  const { course } = useCourse();
 
-  const projection = r.fix ? projectOnCourse(r.fix.lat, r.fix.lng) : null;
-  const reference = projection ? describePosition(projection.metres, "you").phrase : null;
+  const projection = r.fix && course ? projectOnCourse(course, r.fix.lat, r.fix.lng) : null;
+  const reference = projection && course ? describePosition(course, projection.metres, "you").phrase : null;
   const far = projection !== null && projection.offsetM > 150;
 
   const late = r.lastSentAt !== null && now - r.lastSentAt > SEND_INTERVAL_MS * 3;
@@ -251,7 +254,7 @@ function ActiveReporting({ r, now }: { r: Reporting; now: number }) {
             aria-label="Punto de referencia"
           >
             <option value="">Elegí el punto más cercano…</option>
-            {COURSE.waypoints.map((h) => (
+            {(course?.waypoints ?? []).map((h) => (
               <option key={h.id} value={h.id}>
                 {h.name}
               </option>

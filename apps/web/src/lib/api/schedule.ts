@@ -17,6 +17,7 @@ function parade(v: unknown): Parade {
     date: str(o, "date"),
     startTime: str(o, "startTime"),
     state: oneOf(PARADE_STATES, o, "state"),
+    courseId: str(o, "courseId"),
   };
 }
 

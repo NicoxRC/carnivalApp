@@ -18,7 +18,8 @@ import {
 import { noSignal } from "@/lib/eta";
 import { shortDistance, timeAgo } from "@/lib/format";
 import { useParadeState, useClock } from "@/lib/hooks/useParadeState";
-import { describePosition, COURSE } from "@/lib/course";
+import { describePosition } from "@/lib/course";
+import { useCourse } from "@/lib/hooks/useCourse";
 import { POSTS, type Post } from "@/lib/types";
 
 const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
@@ -45,6 +46,7 @@ function beep() {
 
 export function LiveAdmin({ onExpired, can }: { onExpired: () => void; can: Can }) {
   const { state, connection, clockOffsetMs } = useParadeState();
+  const { course } = useCourse(state?.courseId);
   const { team } = useTeam(onExpired, 15_000, can("users:view"));
   const now = useClock(1000) + clockOffsetMs;
   const [error, setError] = useState<string | null>(null);
@@ -186,9 +188,9 @@ export function LiveAdmin({ onExpired, can }: { onExpired: () => void; can: Can 
                     {off ? `último dato ${timeAgo(pos.ts, now)}` : "último dato"}
                   </p>
                   <p className="mt-2 text-[14px] font-semibold text-ink-2">
-                    {describePosition(pos.metres, "it").phrase} · km{" "}
-                    {(pos.metres / 1000).toFixed(2).replace(".", ",")} de{" "}
-                    {(COURSE.lengthMetres / 1000).toFixed(1).replace(".", ",")}
+                    {course ? `${describePosition(course, pos.metres, "it").phrase} · ` : ""}km{" "}
+                    {(pos.metres / 1000).toFixed(2).replace(".", ",")}
+                    {course ? ` de ${(course.lengthMetres / 1000).toFixed(1).replace(".", ",")}` : ""}
                   </p>
                 </>
               ) : (
@@ -225,18 +227,23 @@ export function LiveAdmin({ onExpired, can }: { onExpired: () => void; can: Can 
           </p>
         )}
         <div className="relative h-[420px]">
-          <ParadeMap
-            state={state}
-            points={[]}
-            density={null}
-            pickedPoint={null}
-            onPointClick={() => undefined}
-            location={null}
-            now={now}
-            pickingPoint={correcting !== null}
-            onPointPicked={(lat, lng) => void correct(lat, lng)}
-            framing={null}
-          />
+          {course ? (
+            <ParadeMap
+              course={course}
+              state={state}
+              points={[]}
+              density={null}
+              pickedPoint={null}
+              onPointClick={() => undefined}
+              location={null}
+              now={now}
+              pickingPoint={correcting !== null}
+              onPointPicked={(lat, lng) => void correct(lat, lng)}
+              framing={null}
+            />
+          ) : (
+            <p className="grid h-full place-items-center bg-paper-2 text-[14px] text-ink-3">Cargando la senda…</p>
+          )}
         </div>
         {state?.positions.head && state.positions.tail && state.positions.head.metres > state.positions.tail.metres ? (
           <p className="px-5 py-3 text-[14px] text-ink-2">

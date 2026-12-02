@@ -9,6 +9,7 @@ import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
 import { MAX_USER_OFFSET_M, nearestWaypoint } from "@/lib/course";
+import { useCourse } from "@/lib/hooks/useCourse";
 import type { Photo } from "@/lib/types";
 
 type Upload = "none" | "uploading" | "sent" | "error";
@@ -31,7 +32,8 @@ async function uploadFile(jpeg: Blob, device: string, metres: number | null): Pr
 
 export function PhotosScreen() {
   const { t } = useLanguage();
-  const { location } = useUserLocation();
+  const { course } = useCourse();
+  const { location } = useUserLocation(course);
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [upload, setUpload] = useState<Upload>("none");
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -117,7 +119,7 @@ export function PhotosScreen() {
           )}
           <div className="[column-count:2] [column-gap:12px] lg:[column-count:4] lg:[column-gap:16px]">
             {(photos ?? []).map((f) => {
-              const place = f.metres !== null ? nearestWaypoint(f.metres)?.name : null;
+              const place = f.metres !== null && course ? nearestWaypoint(course, f.metres)?.name : null;
               return (
                 <figure
                   key={f.id}

@@ -8,9 +8,10 @@ import { useProximityAlert } from "@/lib/hooks/useProximityAlert";
 import type { Connection } from "@/lib/hooks/useParadeState";
 import { useLanguage, type Translator } from "@/lib/i18n";
 import { describePosition } from "@/lib/course";
-import type { ParadeState } from "@/lib/types";
+import type { Course, ParadeState } from "@/lib/types";
 
 interface Props {
+  course: Course;
   eta: Eta;
   state: ParadeState | null;
   connection: Connection;
@@ -138,6 +139,7 @@ const CONNECTION_DOT: Record<Connection, string> = {
 };
 
 export function EtaBar({
+  course,
   eta,
   state,
   connection,
@@ -151,7 +153,7 @@ export function EtaBar({
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const head = state?.positions.head ?? null;
-  const reference = head ? describePosition(head.metres, "it", t) : null;
+  const reference = head ? describePosition(course, head.metres, "it", t) : null;
   const needsLocation = eta.kind === "no_data" && eta.reason !== "no_report";
   // While the location is missing, the sheet's buttons are the main thing to do:
   // hiding them behind a tap would hide the way forward.
@@ -171,7 +173,7 @@ export function EtaBar({
     if (userMetres === null) return;
     const url = `${window.location.origin}/?meet=${Math.round(userMetres)}`;
     const text = t("eta.shareText", {
-      where: describePosition(userMetres, "you", t).phrase.replace(/^(estás|you're) /, ""),
+      where: describePosition(course, userMetres, "you", t).phrase.replace(/^(estás|you're) /, ""),
       eta: eta.kind === "arriving" ? t("eta.shareEta", { a: eta.minMin, b: eta.maxMin }) : "",
     });
     try {
