@@ -70,10 +70,11 @@ npm run icons        # exports the PNGs from public/icon.svg
 ```
 
 Mobile (from `apps/mobile/`; needs `EXPO_PUBLIC_API_URL`, the backend's address as the phone
-reaches it, for example `http://192.168.1.20:8000`):
+reaches it: `cp .env.example .env` points it to the deployed backend):
 
 ```bash
 npm install
+cp .env.example .env # once
 npx expo start       # dev server: scan the QR with Expo Go
 npm run typecheck    # types
 npm run lint         # ESLint (Expo's rules), no warnings allowed
