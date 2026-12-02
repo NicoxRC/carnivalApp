@@ -366,6 +366,71 @@ const TEXTS = {
   "error.title": { es: "Algo se dañó", en: "Something went wrong" },
   "error.text": { es: "No es tu celular. Probá otra vez.", en: "It's not your phone. Please try again." },
   "error.retry": { es: "Probar otra vez", en: "Try again" },
+  "common.loading": { es: "Cargando…", en: "Loading…" },
+
+  "onb.read.title": { es: "Así se lee el desfile", en: "How to read the parade" },
+  "onb.read.text": {
+    es: "En el mapa, el desfile son tres puntos que avanzan por la senda.",
+    en: "On the map, the parade is three dots moving along the route.",
+  },
+
+  "acc.in.title": { es: "Hola, {name}", en: "Hi, {name}" },
+  "acc.in.text": { es: "Tu cuenta guarda tus avisos y tus preferencias.", en: "Your account keeps your alerts and preferences." },
+  "acc.in.phone": { es: "Celular", en: "Mobile" },
+  "acc.deleting": { es: "Borrando…", en: "Deleting…" },
+  "acc.cancel": { es: "Cancelar", en: "Cancel" },
+
+  "ann.label": { es: "Mensajes del equipo", en: "Messages from the team" },
+
+  "privacy.title": { es: "Qué datos usa la app", en: "What data the app uses" },
+  "privacy.draft": {
+    es: "Borrador. Falta el nombre y el contacto del responsable, y la revisión legal. No es todavía la política oficial.",
+    en: "Draft. The name and contact of the person responsible, and the legal review, are still missing. This is not the official policy yet.",
+  },
+  "privacy.intro": {
+    es: "No hace falta una cuenta para usar la app: podés seguir como invitado y no te pide nombre, correo ni teléfono. Esto es todo lo que usa y para qué.",
+    en: "You don't need an account to use the app: you can continue as a guest and it doesn't ask for your name, email or phone. This is everything it uses, and what for.",
+  },
+  "privacy.account.title": { es: "Tu cuenta, si creás una", en: "Your account, if you create one" },
+  "privacy.account.text": {
+    es: "La cuenta es opcional y sirve solo para guardar tus preferencias y tenerlas en otro celular: los minutos del aviso, qué capas ves en el mapa y si mostrás el mapa de gentío. De ella se guarda tu nombre, tu número de celular, esas preferencias y la fecha en que aceptaste esta página. La contraseña no se guarda: solo una huella que no se puede revertir. Tu número no se usa para escribirte ni llamarte, y no se comparte con nadie. La cuenta no guarda tu ubicación. Podés borrarla cuando quieras desde la pestaña Cuenta («Borrar mi cuenta»): se borra todo lo que guarda. La sesión queda guardada en el almacenamiento seguro de tu celular hasta que salís o pasan 30 días.",
+    en: "The account is optional and is only used to keep your preferences and have them on another phone: the alert's minutes, which layers you see on the map and whether you show the crowd map. It keeps your name, your mobile number, those preferences and the date you accepted this page. The password is not kept: only a fingerprint that can't be reversed. Your number is not used to text or call you, and it is not shared with anyone. The account does not keep your location. You can delete it whenever you want from the Account tab (“Delete my account”): everything it keeps is deleted. The session is kept in your phone's secure storage until you log out or 30 days go by.",
+  },
+  "privacy.location.title": { es: "Tu ubicación", en: "Your location" },
+  "privacy.location.text": {
+    es: "Si das permiso, tu ubicación se usa en tu celular para calcular cuánto le falta al desfile para llegar a donde estás. Tu posición exacta no se envía al servidor.",
+    en: "If you allow it, your location is used on your phone to work out how long the parade will take to reach you. Your exact position is not sent to the server.",
+  },
+  "privacy.crowd.title": { es: "El mapa de gentío", en: "The crowd map" },
+  "privacy.crowd.text": {
+    es: "Solo si respondés «Sí, compartir»: una vez por minuto la app envía en qué tramo de 100 m de la senda estás, junto con un identificador anónimo del dispositivo que sirve únicamente para no contarte dos veces. No se guarda por dónde anduviste: cada envío reemplaza al anterior, y deja de contar a los cinco minutos. Podés ver el mapa sin compartir nada.",
+    en: "Only if you answer “Yes, share”: once a minute the app sends which 100 m stretch of the route you're on, with an anonymous device id used only so you're not counted twice. Where you've been is not kept: each report replaces the one before, and it stops counting after five minutes. You can view the map without sharing anything.",
+  },
+  "privacy.alerts.title": { es: "Avisos «el desfile está cerca»", en: "“The parade is close” alerts" },
+  "privacy.alerts.text": {
+    es: "El aviso se calcula en tu celular: el punto donde esperás y los minutos que elegiste se quedan ahí.",
+    en: "The alert is worked out on your phone: the spot where you wait and the minutes you chose stay there.",
+  },
+  "privacy.businesses.title": { es: "Comercios", en: "Businesses" },
+  "privacy.businesses.text": {
+    es: "Se cuenta cuántas veces se abre la ficha de un comercio o se toca su WhatsApp. Es un contador: no registra quién fue.",
+    en: "The app counts how many times a business's card is opened or its WhatsApp is tapped. It's a counter: it doesn't record who did it.",
+  },
+  "privacy.phone.title": { es: "En tu celular", en: "On your phone" },
+  "privacy.phone.text": {
+    es: "La app guarda en tu celular tus preferencias (idioma, si ya viste la bienvenida, el punto que marcaste a mano), la sesión de tu cuenta si tenés una, y una copia del mapa para funcionar sin señal. Se borran al desinstalar la app.",
+    en: "The app keeps on your phone your preferences (language, whether you saw the welcome, the spot you marked by hand), your account's session if you have one, and a copy of the map to work without signal. They are deleted when you uninstall the app.",
+  },
+  "privacy.team.title": { es: "El equipo", en: "The team" },
+  "privacy.team.text": {
+    es: "Las personas del equipo (reporteros, moderadores, administración) entran con un usuario. De ellas se guarda el nombre, el correo, su rol y, mientras caminan con el desfile, las posiciones que reportan. La contraseña no se guarda: solo una huella que no se puede revertir.",
+    en: "The people on the team (reporters, moderators, admins) log in with a user. Their name, email and role are kept and, while they walk with the parade, the positions they report. The password is not kept: only a fingerprint that can't be reversed.",
+  },
+  "privacy.not.title": { es: "Lo que no hace", en: "What it doesn't do" },
+  "privacy.not.text": {
+    es: "No usa publicidad personalizada ni rastreadores de terceros, y no vende ni comparte datos. Los comercios marcados como «Pauta» pagaron por aparecer destacados; no reciben datos tuyos.",
+    en: "It uses no personalised advertising or third-party trackers, and it doesn't sell or share data. Businesses marked “Ad” paid to be featured; they receive no data about you.",
+  },
 } as const;
 
 export type TextKey = keyof typeof TEXTS;

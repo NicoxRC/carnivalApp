@@ -16,6 +16,16 @@ jest.mock("expo-sqlite/localStorage/install", () => {
   };
 });
 
+// The phone's secure storage (Keychain / Keystore): in memory.
+jest.mock("expo-secure-store", () => {
+  const store = new Map();
+  return {
+    getItemAsync: jest.fn((k) => Promise.resolve(store.has(k) ? store.get(k) : null)),
+    setItemAsync: jest.fn((k, v) => Promise.resolve(void store.set(k, String(v)))),
+    deleteItemAsync: jest.fn((k) => Promise.resolve(void store.delete(k))),
+  };
+});
+
 jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
   NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
