@@ -3,13 +3,15 @@ name: Web
 # The same checks the web asks for before opening a PR, with the flake's
 # Node: "works on my machine" and "works in CI" mean the same thing.
 #
-# Only runs when the PR touches the web or its environment. Each job is a
+# Only runs when the PR touches the web, the logic it shares with the mobile
+# app (packages/core) or its environment. Each job is a
 # check with its own name; on the PR they show up as "Web / lint".
 on:
   pull_request:
     branches: [trunk]
     paths:
       - "apps/web/**"
+      - "packages/core/**"
       - "flake.nix"
       - "flake.lock"
       - ".github/workflows/web-ci.yml"
@@ -37,7 +39,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: npm-${{ hashFiles('apps/web/package-lock.json') }}
+          key: npm-${{ hashFiles('apps/web/package-lock.json', 'packages/core/package-lock.json') }}
       - run: nix develop -c npm ci --no-audit --no-fund
       - run: nix develop -c npm run typecheck
 
@@ -51,7 +53,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: npm-${{ hashFiles('apps/web/package-lock.json') }}
+          key: npm-${{ hashFiles('apps/web/package-lock.json', 'packages/core/package-lock.json') }}
       - run: nix develop -c npm ci --no-audit --no-fund
       - run: nix develop -c npm run lint
 
@@ -65,7 +67,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: npm-${{ hashFiles('apps/web/package-lock.json') }}
+          key: npm-${{ hashFiles('apps/web/package-lock.json', 'packages/core/package-lock.json') }}
       - run: nix develop -c npm ci --no-audit --no-fund
       - run: nix develop -c npm test
 
@@ -84,6 +86,6 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.npm
-          key: npm-${{ hashFiles('apps/web/package-lock.json') }}
+          key: npm-${{ hashFiles('apps/web/package-lock.json', 'packages/core/package-lock.json') }}
       - run: nix develop -c npm ci --no-audit --no-fund
       - run: nix develop -c npm run build

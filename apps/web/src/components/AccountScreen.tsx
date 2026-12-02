@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { logInAccount, signUp } from "@/lib/account";
-import type { Account, Preferences } from "@/lib/api/accounts";
+import type { Account, Preferences } from "@onde/core/api/accounts";
 import { ApiError } from "@/lib/api/client";
 import { setLanguage, useLanguage, type Translator } from "@/lib/i18n";
-import { normalizePhone } from "@/lib/phone";
+import { normalizePhone } from "@onde/core/phone";
 
 /** The backend's minimum (`MIN_PASSWORD_LENGTH`). */
 export const MIN_PASSWORD = 10;

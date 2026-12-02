@@ -84,7 +84,7 @@ only checks the shape of what arrives.
 - **There is no "the" parade: there is the CURRENT parade.** The
   server resolves it; the public client does not send an id. An id that does not exist
   gives 404; a parade is never created because someone asked for it.
-- **"Today" and "now" are Pasto time** (`America/Bogota`), as in `apps/web/src/lib/dates.ts`.
+- **"Today" and "now" are Pasto time** (`America/Bogota`), as in `packages/core/src/dates.ts`.
 
 ## Users, roles and permissions
 
@@ -93,7 +93,7 @@ only checks the shape of what arrives.
   where it is used). An account (table `accounts`, apart from `users`) only keeps the
   person's preferences: alert minutes, map layers, crowd map.
   - Login with **phone and password**. The phone is stored in E.164; without a country code
-    it is a Colombian mobile (`app/domain/phones.py`, mirrored in `apps/web/src/lib/phone.ts`).
+    it is a Colombian mobile (`app/domain/phones.py`, mirrored in `packages/core/src/phone.ts`).
   - No email or SMS: there is no password recovery yet.
   - Its token carries `kind: "account"` and lasts `ACCOUNT_JWT_DAYS` (30 days). Team routes
     refuse it and account routes refuse team tokens. Accounts have no roles.
@@ -150,7 +150,7 @@ only checks the shape of what arrives.
   parade does not always follow them.
 - Parity with the web: a fixture exported with turf (`apps/backend/seed/projections.json`)
   guarantees Python and TypeScript give the same number (±2 m).
-- **The ETA the user sees is still computed on the client** (`apps/web/src/lib/eta.ts`). The backend
+- **The ETA the user sees is still computed on the client** (`packages/core/src/eta.ts`). The backend
   only ports `estimateSpeed` because it needs it for push notifications.
 
 ## Database

@@ -6,9 +6,9 @@ import { api, CARD_CLASS, failureText, SecondaryButton } from "@/components/admi
 import { API_BASE } from "@/lib/api/client";
 import { parsePhotos } from "@/lib/api/photos";
 import { readToken } from "@/lib/session";
-import { nearestWaypoint } from "@/lib/course";
+import { nearestWaypoint } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
-import type { Photo } from "@/lib/types";
+import type { Photo } from "@onde/core/types";
 
 export function PhotosAdmin({ onExpired }: { onExpired: () => void }) {
   const { course } = useCourse();

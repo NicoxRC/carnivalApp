@@ -3,15 +3,15 @@
 import { useEffect, useState } from "react";
 
 import { LoginForm } from "@/components/LoginForm";
-import type { SessionUser } from "@/lib/api/auth";
+import type { SessionUser } from "@onde/core/api/auth";
 
-import { shortDistance, timeAgo } from "@/lib/format";
+import { shortDistance, timeAgo } from "@onde/core/format";
 import { useClock } from "@/lib/hooks/useParadeState";
 import { SEND_INTERVAL_MS, ACCEPTABLE_ACCURACY_M, useReporting, type Reporting } from "@/lib/hooks/useReporting";
-import { projectOnCourse, describePosition } from "@/lib/course";
+import { projectOnCourse, describePosition } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
 import { useSession } from "@/lib/hooks/useSession";
-import type { Post } from "@/lib/types";
+import type { Post } from "@onde/core/types";
 
 const POST_LABEL: Record<Post, { name: string; color: string; help: string }> = {
   head: { name: "Cabeza", color: "bg-head", help: "Caminá con la primera carroza o comparsa." },

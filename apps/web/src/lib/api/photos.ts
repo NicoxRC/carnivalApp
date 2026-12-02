@@ -1,6 +1,6 @@
 import { apiUrl } from "@/lib/api/client";
-import { bool, list, num, numOrNull, obj, oneOf, str, strOrNull, withoutInvalid } from "@/lib/api/parse";
-import { PHOTO_STATES, type Photo } from "@/lib/types";
+import { bool, list, num, numOrNull, obj, oneOf, str, strOrNull, withoutInvalid } from "@onde/core/api/parse";
+import { PHOTO_STATES, type Photo } from "@onde/core/types";
 
 export function absoluteUrl(url: string, base?: string | null): string {
   return /^https?:\/\//.test(url) ? url : apiUrl(url, base);

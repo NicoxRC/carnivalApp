@@ -13,9 +13,9 @@ import {
   SecondaryButton,
   slugId,
 } from "@/components/admin/common";
-import { parseAdminBusinesses } from "@/lib/api/businesses";
-import { BUSINESS_CATEGORIES, SERVICE_CATEGORIES, isService, OFFER_TIMINGS, categoryName, BUSINESS_PLANS } from "@/lib/businesses";
-import type { Business, MenuItem, OfferTiming, BusinessPlan, MetricType } from "@/lib/types";
+import { parseAdminBusinesses } from "@onde/core/api/businesses";
+import { BUSINESS_CATEGORIES, SERVICE_CATEGORIES, isService, OFFER_TIMINGS, categoryName, BUSINESS_PLANS } from "@onde/core/businesses";
+import type { Business, MenuItem, OfferTiming, BusinessPlan, MetricType } from "@onde/core/types";
 
 const MapPicker = dynamic(() => import("@/components/admin/MapPicker"), {
   ssr: false,

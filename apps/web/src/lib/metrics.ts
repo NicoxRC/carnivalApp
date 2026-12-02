@@ -1,5 +1,5 @@
 import { apiUrl } from "@/lib/api/client";
-import type { MetricType } from "@/lib/types";
+import type { MetricType } from "@onde/core/types";
 
 export function countMetric(id: string, type: MetricType) {
   try {

@@ -1,6 +1,6 @@
 """The shapes of the live state, as they travel in JSON.
 
-They are the web's types in `apps/web/src/lib/types.ts`, with the same names; each
+They are the web's types in `packages/core/src/types.ts`, with the same names; each
 one notes which. The web parses them as they are (`apps/web/src/lib/api/`).
 """
 

@@ -1,0 +1,91 @@
+name: Mobile
+
+# The checks of the Expo app and of the logic it shares with the web
+# (packages/core), with the flake's Node like the web's CI.
+#
+# Only runs when the PR touches the app, packages/core or their environment.
+# Each job is a check with its own name; on the PR they show up as
+# "Mobile / lint".
+on:
+  pull_request:
+    branches: [trunk]
+    paths:
+      - "apps/mobile/**"
+      - "packages/core/**"
+      - "flake.nix"
+      - "flake.lock"
+      - ".github/workflows/mobile-ci.yml"
+
+permissions:
+  contents: read
+
+# A new push to the same PR cancels the previous run.
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/mobile
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-mobile-${{ hashFiles('apps/mobile/package-lock.json', 'packages/core/package-lock.json') }}
+      - run: nix develop -c npm ci --no-audit --no-fund
+      - run: nix develop -c npm run typecheck
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-mobile-${{ hashFiles('apps/mobile/package-lock.json', 'packages/core/package-lock.json') }}
+      - run: nix develop -c npm ci --no-audit --no-fund
+      - run: nix develop -c npm run lint
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-mobile-${{ hashFiles('apps/mobile/package-lock.json', 'packages/core/package-lock.json') }}
+      - run: nix develop -c npm ci --no-audit --no-fund
+      - run: nix develop -c npm test
+
+  # The shared logic's own tests (ETA, course, dates, phone numbers).
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packages/core
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: DeterminateSystems/magic-nix-cache-action@v15
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-core-${{ hashFiles('packages/core/package-lock.json') }}
+      - run: nix develop -c npm ci --no-audit --no-fund
+      - run: nix develop -c npm run typecheck
+      - run: nix develop -c npm test

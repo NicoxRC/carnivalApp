@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { deleteMyAccount, forgetAccount, isGuest, readMyAccount, setGuest } from "@/lib/account";
-import type { Account } from "@/lib/api/accounts";
+import type { Account } from "@onde/core/api/accounts";
 
 export type AccountState =
   | { state: "loading" }

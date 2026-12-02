@@ -5,15 +5,18 @@ import { apiBaseFromEnv, SERVICE_WORKER_HEADERS, securityHeaders } from "./secur
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// `@onde/core` is TypeScript source shared with the mobile app: Next compiles it like its own.
+const shared: NextConfig = { reactStrictMode: true, transpilePackages: ["@onde/core"] };
+
 const nextConfig = (phase: string): NextConfig => {
   if (phase === PHASE_PRODUCTION_BUILD) {
     if (!apiBaseFromEnv(false)) {
       throw new Error("NEXT_PUBLIC_API_URL is missing: the backend address (for example https://api.your-domain.co).");
     }
-    return { reactStrictMode: true, output: "export" };
+    return { ...shared, output: "export" };
   }
   return {
-    reactStrictMode: true,
+    ...shared,
     async headers() {
       return [
         { source: "/:path*", headers: securityHeaders(apiBaseFromEnv(isDev), isDev) },

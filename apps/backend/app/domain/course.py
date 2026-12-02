@@ -22,11 +22,11 @@ from pyproj import Transformer
 from shapely.geometry import LineString, Point
 
 # How far from the course a user may be for "the parade arrives in X" to mean
-# anything. Same as MAX_USER_OFFSET_M in apps/web/src/lib/course.ts.
+# anything. Same as MAX_USER_OFFSET_M in packages/core/src/course.ts.
 MAX_USER_OFFSET_M = 600
 
 # What a waypoint can be: the web draws an icon for each. Same as `RawWaypoint`
-# in apps/web/src/lib/types.ts.
+# in packages/core/src/types.ts.
 WAYPOINT_KINDS = frozenset(
     {"church", "mall", "school", "university", "square", "park", "stadium", "hospital"}
 )

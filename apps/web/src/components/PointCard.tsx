@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 
 import type { MapPoint } from "@/components/ParadeMap";
-import { categoryName } from "@/lib/businesses";
-import { shortDistance } from "@/lib/format";
+import { categoryName } from "@onde/core/businesses";
+import { shortDistance } from "@onde/core/format";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
-import { projectOnCourse, describePosition } from "@/lib/course";
-import type { Course } from "@/lib/types";
+import { projectOnCourse, describePosition } from "@onde/core/course";
+import type { Course } from "@onde/core/types";
 
 interface Props {
   course: Course;

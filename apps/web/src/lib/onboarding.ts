@@ -1,4 +1,4 @@
-import { toRange, type MinuteRange } from "@/lib/eta";
+import { toRange, type MinuteRange } from "@onde/core/eta";
 
 /**
  * The logic behind the onboarding, apart from the screens so it can be tested:

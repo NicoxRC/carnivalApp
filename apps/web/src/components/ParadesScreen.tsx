@@ -4,14 +4,14 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
 import { requestApi } from "@/lib/api/client";
-import { parseProgress } from "@/lib/api/schedule";
-import { minutesOfTime, dateParts } from "@/lib/dates";
-import { shortTime, timeOfDay } from "@/lib/format";
+import { parseProgress } from "@onde/core/api/schedule";
+import { minutesOfTime, dateParts } from "@onde/core/dates";
+import { shortTime, timeOfDay } from "@onde/core/format";
 import { useCourseById } from "@/lib/hooks/useCourse";
 import { useSchedule } from "@/lib/hooks/useSchedule";
 import { useLanguage } from "@/lib/i18n";
-import type { WaypointPass } from "@/lib/progress";
-import type { Parade } from "@/lib/types";
+import type { WaypointPass } from "@onde/core/progress";
+import type { Parade } from "@onde/core/types";
 
 // MapLibre is heavy: it is loaded only when someone opens a course.
 const CourseMap = dynamic(() => import("@/components/CourseMap"), {

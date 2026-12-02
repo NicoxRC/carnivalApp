@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { measureCourse, pointAtMetre, projectOnCourse, type CourseDefinition } from "../src/lib/course";
+import { measureCourse, pointAtMetre, projectOnCourse, type CourseDefinition } from "@onde/core/course";
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "backend", "seed");
 

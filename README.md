@@ -55,7 +55,7 @@ CI runs the same checks on every PR that touches the web (`.github/workflows/web
 
 The course is a known fixed route. Any point (the head, the tail, the user) is projected
 onto that line and reduced to **a single number: metres from the start**
-(`apps/web/src/lib/course.ts`). The ETA is arithmetic on that number (`apps/web/src/lib/eta.ts`).
+(`packages/core/src/course.ts`). The ETA is arithmetic on that number (`packages/core/src/eta.ts`).
 
 Nothing in the app reasons in two dimensions. If something starts needing to, it is almost
 certainly badly framed.
@@ -179,7 +179,7 @@ convincing, here is the why:
   minute. Two phones blocks apart made the head jump.
 - **A GPS fix worse than ±150 m is discarded** on the server (and worse than ±100 m is
   not even sent).
-- **"Today" is Pasto's date**, not the phone's and not UTC (`apps/web/src/lib/dates.ts`).
+- **"Today" is Pasto's date**, not the phone's and not UTC (`packages/core/src/dates.ts`).
 - **The brake on guessing passwords is a wait, not a block.** Each failure makes the next
   answer take longer (up to 5 s). With a block, six attempts by anyone locked the
   administrator out.
@@ -387,7 +387,7 @@ for anything.
   approves it; only then does it get a (signed, expiring) URL. Maximum 8 per device per hour.
 - **Where it went.** In «Desfiles», each parade that has already gone out shows at what
   time the head passed each reference point.
-- **English.** The interface is in Spanish and English (`apps/web/src/lib/i18n-texts.ts`); it is
+- **English.** The interface is in Spanish and English (`packages/core/src/i18n-texts.ts`); it is
   chosen automatically from the phone's language and can be changed. Content loaded by the
   team is not translated.
 
@@ -485,11 +485,7 @@ apps/
         ReporterPanel.tsx     the reporters' panel
         admin/                the admin panel, one tab per file
       lib/
-        course.ts             1D projection (Turf)
-        eta.ts                speed, ranges, stops, no signal
-        dates.ts              dates in Pasto time
-        i18n-texts.ts         Spanish and English
-        api/                  the backend's contract: client and response checks
+        api/                  the backend client and the panel's response checks
         hooks/                live state, schedule, businesses, crowd map, GPS, session
         *.test.ts             tests (npm test)
       data/                   the course and the map style
@@ -497,7 +493,22 @@ apps/
     public/sw.js            service worker: offline, map and push notifications
     public/map/             Pasto tiles and label fonts
   backend/                the FastAPI backend (see docs/backend/ARCHITECTURE.md)
-  mobile/                 the Expo app (not started yet)
+  mobile/                 the Expo app (Expo Router), the public part only
+    src/
+      app/(tabs)/             Mapa, Hoy, Desfiles, Cuenta: every file here is a route
+      components/             reusable UI
+      api/client.ts           the backend client (EXPO_PUBLIC_API_URL)
+      theme.ts                the brand's tokens: colours, Montserrat, spacing
+      i18n.ts                 the language, from the phone
+packages/
+  core/                   the logic the web and the app share (@onde/core)
+    src/
+      course.ts               1D projection (Turf)
+      eta.ts                  speed, ranges, stops, no signal
+      dates.ts                dates in Pasto time
+      i18n-texts.ts           Spanish and English
+      api/                    the backend's contract: response checks
+      *.test.ts               tests (npm test)
 docs/backend/             backend architecture and glossary
 secrets/                  encrypted secrets (sops + age)
 scripts/                  local Postgres and the sops check (shared tooling)

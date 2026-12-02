@@ -6,12 +6,12 @@ import { type LngLatBoundsLike, type Map as MapGL, type Marker } from "maplibre-
 import { useEffect, useRef, useState } from "react";
 import type { Feature, FeatureCollection, LineString } from "geojson";
 
-import { LEVEL_COLOR, type Density } from "@/lib/density";
-import { noSignal } from "@/lib/eta";
-import { timeAgo } from "@/lib/format";
+import { LEVEL_COLOR, type Density } from "@onde/core/density";
+import { noSignal } from "@onde/core/eta";
+import { timeAgo } from "@onde/core/format";
 import { mapStyle, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
-import { pointAtMetre } from "@/lib/course";
-import { POSTS, type Course, type ParadeState, type Post, type WaypointKind } from "@/lib/types";
+import { pointAtMetre } from "@onde/core/course";
+import { POSTS, type Course, type ParadeState, type Post, type WaypointKind } from "@onde/core/types";
 import type { UserLocation } from "@/lib/hooks/useUserLocation";
 
 const NAME_LABEL: Record<Post, string> = { head: "Cabeza", middle: "Mitad", tail: "Cola" };

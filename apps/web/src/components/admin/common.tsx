@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api/client";
 import { clearSession, readToken } from "@/lib/session";
 import { parseTeam } from "@/lib/api/admin";
-import type { Post, TeamUser } from "@/lib/types";
+import type { Post, TeamUser } from "@onde/core/types";
 
 export const POST_NAME: Record<Post, string> = { head: "Cabeza", middle: "Mitad", tail: "Cola" };
 export const POST_COLOR: Record<Post, string> = { head: "bg-head", middle: "bg-middle", tail: "bg-tail" };

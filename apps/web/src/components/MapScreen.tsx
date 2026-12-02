@@ -13,11 +13,11 @@ import { Onboarding } from "@/components/Onboarding";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
 import { savePreferences } from "@/lib/account";
-import type { Account, Preferences } from "@/lib/api/accounts";
-import { isService } from "@/lib/businesses";
-import { LEVEL_COLOR, BIN_M, MIN_USERS_GLOBAL } from "@/lib/density";
-import { computeEta } from "@/lib/eta";
-import { haversineDistance } from "@/lib/geo";
+import type { Account, Preferences } from "@onde/core/api/accounts";
+import { isService } from "@onde/core/businesses";
+import { LEVEL_COLOR, BIN_M, MIN_USERS_GLOBAL } from "@onde/core/density";
+import { computeEta } from "@onde/core/eta";
+import { haversineDistance } from "@onde/core/geo";
 import { useAccount } from "@/lib/hooks/useAccount";
 import { useBusinesses } from "@/lib/hooks/useBusinesses";
 import { useCourse } from "@/lib/hooks/useCourse";
@@ -28,8 +28,8 @@ import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
 import { SKIPPED_ONBOARDING, saveWantedAlert, type OnboardingResult } from "@/lib/onboarding";
-import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition } from "@/lib/course";
-import type { Business, Course, ParadeState } from "@/lib/types";
+import { MAX_USER_OFFSET_M, nearestWaypoint, projectOnCourse, pointAtMetre, describePosition } from "@onde/core/course";
+import type { Business, Course, ParadeState } from "@onde/core/types";
 
 const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
   ssr: false,

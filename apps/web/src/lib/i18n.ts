@@ -2,9 +2,9 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-import { translate, type Language, type Translator } from "@/lib/i18n-texts";
+import { translate, type Language, type Translator } from "@onde/core/i18n-texts";
 
-export type { TextKey, Language, Translator } from "@/lib/i18n-texts";
+export type { TextKey, Language, Translator } from "@onde/core/i18n-texts";
 
 const KEY = "sed:language";
 const listeners = new Set<() => void>();

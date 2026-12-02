@@ -6,9 +6,9 @@ import {
   binOfMetres,
   DENSITY_REPORT_INTERVAL_MS,
   type Density,
-} from "@/lib/density";
+} from "@onde/core/density";
 import { ApiError, requestApi } from "@/lib/api/client";
-import { parseDensity } from "@/lib/api/density";
+import { parseDensity } from "@onde/core/api/density";
 import { forgetDevice, getDevice } from "@/lib/device";
 
 const SHARE_KEY = "sed:share-crowd";

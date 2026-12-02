@@ -112,8 +112,8 @@ app are in Spanish).
 
 | Scope | What it covers |
 |---|---|
-| `course` | The course and the 1D projection (`apps/web/src/lib/course.ts`, `useCourse`, the backend's courses) |
-| `eta` | The ETA calculation and its states (`apps/web/src/lib/eta.ts`, `EtaBar`) |
+| `course` | The course and the 1D projection (`packages/core/src/course.ts`, `useCourse`, the backend's courses) |
+| `eta` | The ETA calculation and its states (`packages/core/src/eta.ts`, `EtaBar`) |
 | `map` | MapLibre, layers, markers (`ParadeMap`, `MapScreen`) |
 | `density` | The crowd map |
 | `businesses` | The businesses layer and its cards |
@@ -129,6 +129,8 @@ app are in Spanish).
 | `accounts` | The public's optional accounts (`/api/accounts`, `AccountScreen`) |
 | `ui` | Screens and components that do not fit another scope |
 | `web` | Changes across the whole web app (`apps/web/`) |
+| `mobile` | The Expo app (`apps/mobile/`): its setup, theme, navigation and anything that is not a feature with its own scope |
+| `core` | The logic shared by the web and the app (`packages/core/`) as a whole: its setup and moving code into it |
 | `pwa` | Service worker, manifest, icons |
 | `deps` | Dependencies |
 | `ci` | Continuous integration |
@@ -136,7 +138,7 @@ app are in Spanish).
 | `backend` | The backend in `apps/backend/` (FastAPI), its Nix environment, pre-commit, `just` and secrets with sops |
 | `infra` | Terraform and deployment (`infra/`) |
 
-If a new area appears (for example `mobile`), add it to this table in the same PR that
+If a new area appears, add it to this table in the same PR that
 introduces it.
 
 ### Writing rules
@@ -173,8 +175,11 @@ fix(eta): #21 discard speeds above 6 km/h
 
 - [ ] The branch is up to date with `trunk` (`git fetch origin && git rebase origin/trunk`)
 - [ ] The project's checks pass locally. Web (from `apps/web/`): `npm run typecheck`, `npm run lint`
-      and `npm test`. Backend: `just check` and `just test`, plus `just db-test` if a migration
-      changed. CI runs them again on the PR (`web-ci.yml`, `backend-ci.yml`)
+      and `npm test`. Mobile (from `apps/mobile/`): the same three. Shared logic (from
+      `packages/core/`): `npm run typecheck` and `npm test`; a change there also needs the web's
+      and the app's checks. Backend: `just check` and `just test`, plus `just db-test` if a
+      migration changed. CI runs them again on the PR (`web-ci.yml`, `mobile-ci.yml`,
+      `backend-ci.yml`)
 - [ ] You tried the change by hand (for the UI: you opened the app and saw it work)
 - [ ] No secrets in the diff: no `.env`, no keys, no tokens
 - [ ] No debug `console.log` or commented-out code left behind
@@ -255,11 +260,16 @@ Rules:
   only for a specific business rule or boundary the issue asks for. Endpoints are tested
   with `TestClient` and the in-memory fake repositories (`app.dependency_overrides`).
   Migrations are checked with `just db-test`, not unit-tested.
+- **Shared logic:** Vitest in `packages/core/` (`src/**/*.test.ts`, next to what they
+  test). Pure logic (`eta.ts`, `course.ts`, `dates.ts`, the API's checks) gets a test when it
+  changes.
 - **Web:** Vitest with Testing Library and jsdom (`src/**/*.test.{ts,tsx}`, next to what
-  they test). Pure logic (`eta.ts`, `course.ts`, `dates.ts`, the API's checks) gets a test
-  when it changes, and so does a hook or component whose behaviour changes. The backend is
+  they test). A hook or component whose behaviour changes gets a test. The backend is
   never called: `fetch` and `EventSource` are replaced (`src/test/api.ts`), and components
   are found the way a person sees them (role, label, text), not by CSS class.
+- **Mobile:** Jest (`jest-expo`) with Testing Library for React Native, next to what they
+  test but never inside `src/app/`: every file there is a route. The backend is never
+  called (`fetch` is replaced) and elements are found by role, label or text.
 
 ---
 

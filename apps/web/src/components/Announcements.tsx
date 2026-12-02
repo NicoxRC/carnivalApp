@@ -1,4 +1,4 @@
-import type { Announcement } from "@/lib/types";
+import type { Announcement } from "@onde/core/types";
 
 export function Announcements({ announcements }: { announcements: Announcement[] }) {
   if (announcements.length === 0) return null;

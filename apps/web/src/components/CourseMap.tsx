@@ -5,7 +5,7 @@ import { type Map as MapGL } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
 import { mapStyle, TILES_BOUNDS, ZOOM_MAX, ZOOM_MIN } from "@/lib/map";
-import type { Course } from "@/lib/types";
+import type { Course } from "@onde/core/types";
 
 /** A course on its own, to look at: the schedule shows each day's this way. */
 export default function CourseMap({ course, label }: { course: Course; label: string }) {

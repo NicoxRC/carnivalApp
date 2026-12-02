@@ -8,9 +8,9 @@ import { forgetDevice, getDevice } from "@/lib/device";
 import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { shrinkPhoto } from "@/lib/image";
-import { MAX_USER_OFFSET_M, nearestWaypoint } from "@/lib/course";
+import { MAX_USER_OFFSET_M, nearestWaypoint } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
-import type { Photo } from "@/lib/types";
+import type { Photo } from "@onde/core/types";
 
 type Upload = "none" | "uploading" | "sent" | "error";
 

@@ -1,5 +1,5 @@
-import { pointAtMetre } from "@/lib/course";
-import type { Course, PositionInput, Post } from "@/lib/types";
+import { pointAtMetre } from "@onde/core/course";
+import type { Course, PositionInput, Post } from "@onde/core/types";
 
 export interface SimulationOptions {
   speedKmh: number;
