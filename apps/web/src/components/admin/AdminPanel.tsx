@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LoginForm } from "@/components/LoginForm";
 
 import { BusinessesAdmin } from "@/components/admin/Businesses";
+import { CoursesAdmin } from "@/components/admin/Courses";
 import { LiveAdmin } from "@/components/admin/Live";
 import { PhotosAdmin } from "@/components/admin/Photos";
 import { Schedule } from "@/components/admin/Schedule";
@@ -14,6 +15,7 @@ import { useSession } from "@/lib/hooks/useSession";
 const TABS_ADMIN = [
   ["live", "En vivo", ["parades:state", "announcements:manage", "positions:any"]],
   ["schedule", "Programación", ["parades:edit", "schedule:edit"]],
+  ["courses", "Sendas", ["courses:edit"]],
   ["users", "Usuarios", ["users:view"]],
   ["businesses", "Comercios", ["businesses:edit"]],
   ["photos", "Fotos", ["photos:moderate"]],
@@ -96,6 +98,8 @@ export function AdminPanel() {
           <LiveAdmin onExpired={expired} can={can} />
         ) : tab === "schedule" ? (
           <Schedule onExpired={expired} can={can} />
+        ) : tab === "courses" ? (
+          <CoursesAdmin onExpired={expired} />
         ) : tab === "users" ? (
           <UsersAdmin onExpired={expired} can={can} />
         ) : tab === "businesses" ? (

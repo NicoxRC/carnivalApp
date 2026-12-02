@@ -189,6 +189,50 @@ body {
   display: none;
 }
 
+/* The panel's course editor: the points of the line, the handles to insert
+   one in the middle of a segment, and the waypoints. Big enough for a finger. */
+.course-vertex {
+  width: 18px;
+  height: 18px;
+  border: 3px solid var(--color-head);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+}
+.course-vertex--start {
+  background: var(--color-ink);
+  border-color: #fff;
+}
+.course-vertex--end {
+  background: var(--color-head);
+  border-color: #fff;
+}
+/* Not with `transform`: MapLibre places the marker with it. */
+.course-vertex--selected {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 4px rgba(22, 20, 104, 0.45);
+}
+.course-midpoint {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-head);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.55;
+  cursor: copy;
+}
+.course-waypoint {
+  border-radius: 8px;
+  background: var(--color-ink);
+  padding: 2px 7px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: grab;
+}
+
 .head-bubble {
   margin-top: 5px;
   background: #fff;

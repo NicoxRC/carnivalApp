@@ -14,6 +14,7 @@ import {
   slugId,
   type Can,
 } from "@/components/admin/common";
+import { parseCourseSummaries, type CourseSummary } from "@/lib/api/admin";
 import { dateParts } from "@/lib/dates";
 import { EVENT_CATEGORIES } from "@/lib/schedule";
 import type { EventCategory, Parade, ScheduleEvent } from "@/lib/types";
@@ -25,7 +26,8 @@ const MapPicker = dynamic(() => import("@/components/admin/MapPicker"), {
 
 const STATE_LABEL = { scheduled: "Programado", in_progress: "En curso", finished: "Finalizado" } as const;
 
-type ParadeDraft = { id: string | null; name: string; date: string; startTime: string };
+// `courseId` empty: the server keeps the one it had (or, for a new one, the last course loaded).
+type ParadeDraft = { id: string | null; name: string; date: string; startTime: string; courseId: string };
 type EventDraft = Omit<ScheduleEvent, "id"> & { id: string | null };
 
 const EMPTY_EVENT: EventDraft = {
@@ -45,6 +47,9 @@ const EMPTY_EVENT: EventDraft = {
 export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }) {
   const editParades = can("parades:edit");
   const editEvents = can("schedule:edit");
+  // Which course each parade walks is picked here, from the courses of the "Sendas" tab.
+  const pickCourses = can("courses:edit");
+  const [courses, setCourses] = useState<CourseSummary[] | null>(null);
   const [parades, setParades] = useState<Parade[] | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [events, setEvents] = useState<ScheduleEvent[] | null>(null);
@@ -54,10 +59,19 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
 
   const reload = useCallback(async () => {
     const none = { ok: true as const, data: null };
-    const [d, e] = await Promise.all([
+    const [d, e, c] = await Promise.all([
       api<{ parades: Parade[]; currentId: string | null }>("/api/admin/parades"),
       editEvents ? api<{ events: ScheduleEvent[] }>("/api/admin/events") : Promise.resolve(none),
+      pickCourses ? api<unknown>("/api/admin/courses") : Promise.resolve(none),
     ]);
+    // Without the courses the schedule still works: the picker just does not show.
+    if (c.ok && c.data) {
+      try {
+        setCourses(parseCourseSummaries(c.data));
+      } catch {
+        setCourses(null);
+      }
+    }
     if (!d.ok || !e.ok) {
       const failure = !d.ok ? d : (e as Exclude<typeof e, { ok: true }>);
       if (failure.status === 401) onExpired();
@@ -67,7 +81,7 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
     setParades([...d.data.parades].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
     setCurrentId(d.data.currentId);
     if (e.data) setEvents([...e.data.events].sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime)));
-  }, [onExpired, editEvents]);
+  }, [onExpired, editEvents, pickCourses]);
 
   useEffect(() => {
     void reload();
@@ -116,7 +130,18 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="display-font text-[20px] text-ink">Desfiles</h2>
           {editParades && (
-            <SecondaryButton onClick={() => setParade({ id: null, name: "", date: "", startTime: "09:00" })}>
+            <SecondaryButton
+              onClick={() =>
+                setParade({
+                  id: null,
+                  name: "",
+                  date: "",
+                  startTime: "09:00",
+                  // The course of the parade the app follows now is the likeliest for the next one.
+                  courseId: parades?.find((d) => d.id === currentId)?.courseId ?? courses?.[0]?.id ?? "",
+                })
+              }
+            >
               Agregar desfile
             </SecondaryButton>
           )}
@@ -139,6 +164,23 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
             <Field label="Hora de salida">
               <input type="time" value={parade.startTime} onChange={(e) => setParade({ ...parade, startTime: e.target.value })} className={INPUT_CLASS} required />
             </Field>
+            {courses && courses.length > 0 && (
+              <Field label="Senda">
+                <select
+                  value={parade.courseId}
+                  onChange={(e) => setParade({ ...parade, courseId: e.target.value })}
+                  className={INPUT_CLASS}
+                  required
+                >
+                  {parade.courseId === "" && <option value="">Elegí la senda…</option>}
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
             <PrimaryButton>Guardar</PrimaryButton>
             <SecondaryButton onClick={() => setParade(null)}>Cancelar</SecondaryButton>
           </form>
@@ -164,6 +206,7 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
                     </p>
                     <p className="text-[13px] text-ink-3">
                       {dateParts(d.date).shortDay} {dateParts(d.date).long} · {d.startTime} · {STATE_LABEL[d.state]}
+                      {courses ? ` · ${courses.find((c) => c.id === d.courseId)?.name ?? d.courseId}` : ""}
                     </p>
                   </div>
                   {can("parades:state") && d.state !== "in_progress" && <SecondaryButton onClick={() => void action(d, "start")}>Iniciar</SecondaryButton>}
@@ -175,7 +218,11 @@ export function Schedule({ onExpired, can }: { onExpired: () => void; can: Can }
                   )}
                   {editParades && (
                     <>
-                      <SecondaryButton onClick={() => setParade({ id: d.id, name: d.name, date: d.date, startTime: d.startTime })}>
+                      <SecondaryButton
+                        onClick={() =>
+                          setParade({ id: d.id, name: d.name, date: d.date, startTime: d.startTime, courseId: d.courseId })
+                        }
+                      >
                         Editar
                       </SecondaryButton>
                       <SecondaryButton
