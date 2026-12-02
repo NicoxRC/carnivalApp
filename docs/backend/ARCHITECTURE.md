@@ -57,7 +57,8 @@ only checks the shape of what arrives.
 | `POST /api/accounts`, `POST /api/accounts/login` | public, rate-limited by IP |
 | `GET/PATCH/DELETE /api/accounts/me` | account |
 | `GET /api/admin/users`, `POST/PATCH/DELETE /api/admin/users` | `users:view` / `users:manage` |
-| `GET /api/course` | public |
+| `GET /api/course`, `GET /api/courses/{id}` | public |
+| `GET/PUT/DELETE /api/admin/courses` | `courses:edit` |
 | `GET /api/schedule` | public |
 | `GET/PUT/PATCH/DELETE /api/admin/parades` | `parades:*` |
 | `POST /api/positions` | `positions:*` |
@@ -136,7 +137,17 @@ only checks the shape of what arrives.
   PostGIS. The plane is built on a sphere of turf's radius and not on UTM 18N: UTM measures
   on the ellipsoid and came out 11 m short of turf at the end of the course.
 - It is computed **once on insert** and stored in `positions.course_m`.
-- The course is stored in the `courses` table (GeoJSON) and loaded in memory at startup.
+- Courses are stored in the `courses` table (GeoJSON) and **each parade walks its own**
+  (`parades.course_id`). Everything is measured against the course of its parade:
+  `GET /api/course` is the current parade's, and a position sent for a named parade is
+  projected on that parade's course. Built courses are kept in memory per id for a minute
+  and forgotten when the panel saves one.
+- The **line** of a course a parade has already walked (in progress or finished) cannot
+  change, since its positions are metres along it: the panel duplicates it instead. When
+  the line of a course changes, or a parade switches course, the push subscriptions of
+  those parades are deleted, because they wait at metres of the old line.
+- The line goes straight between the points the team draws: no snapping to streets, the
+  parade does not always follow them.
 - Parity with the web: a fixture exported with turf (`apps/backend/seed/projections.json`)
   guarantees Python and TypeScript give the same number (±2 m).
 - **The ETA the user sees is still computed on the client** (`apps/web/src/lib/eta.ts`). The backend

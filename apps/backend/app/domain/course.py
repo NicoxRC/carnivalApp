@@ -25,6 +25,12 @@ from shapely.geometry import LineString, Point
 # anything. Same as MAX_USER_OFFSET_M in apps/web/src/lib/course.ts.
 MAX_USER_OFFSET_M = 600
 
+# What a waypoint can be: the web draws an icon for each. Same as `RawWaypoint`
+# in apps/web/src/lib/types.ts.
+WAYPOINT_KINDS = frozenset(
+    {"church", "mall", "school", "university", "square", "park", "stadium", "hospital"}
+)
+
 # turf's earth radius, in metres.
 EARTH_RADIUS_M = 6371008.8
 

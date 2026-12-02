@@ -34,6 +34,10 @@ class PushSubscriptionsRepo(Protocol):
         """Deleting one that is not there is not an error."""
         ...
 
+    async def delete_for_parades(self, parade_ids: Sequence[str]) -> None:
+        """When their course changes: the metres they wait at no longer mean the same."""
+        ...
+
 
 class PushSubscriptionsPostgres:
     def __init__(self, session: AsyncSession) -> None:
@@ -76,6 +80,14 @@ class PushSubscriptionsPostgres:
         )
         await self._session.commit()
 
+    async def delete_for_parades(self, parade_ids: Sequence[str]) -> None:
+        if not parade_ids:
+            return
+        await self._session.execute(
+            delete(SubscriptionRow).where(SubscriptionRow.parade_id.in_(parade_ids))
+        )
+        await self._session.commit()
+
 
 class PushSubscriptionsMemory:
     def __init__(self) -> None:
@@ -89,6 +101,9 @@ class PushSubscriptionsMemory:
 
     async def delete(self, endpoint: str) -> None:
         self.rows.pop(endpoint, None)
+
+    async def delete_for_parades(self, parade_ids: Sequence[str]) -> None:
+        self.rows = {k: s for k, s in self.rows.items() if s.parade_id not in parade_ids}
 
 
 def get_push_subscriptions_repo(session: SessionDep) -> PushSubscriptionsRepo:

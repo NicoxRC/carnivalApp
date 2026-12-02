@@ -14,7 +14,7 @@ from app.repositories.parades import ParadesMemory
 from app.repositories.photos import PhotosMemory
 from app.storage import DiskStorage, S3Storage, get_storage
 from app.uploads import UploadGrant, issue_upload, read_upload
-from tests.conftest import MakeUser, auth
+from tests.conftest import COURSE_ID, MakeUser, auth
 
 JPEG = b"\xff\xd8\xff\xe0" + b"a small photo" * 10
 PNG = b"\x89PNG\r\n\x1a\n" + b"not a jpeg" * 10
@@ -193,7 +193,7 @@ async def test_upload_photo_ok(
     client: TestClient, parades: ParadesMemory, photos: PhotosMemory, storage: DiskStorage
 ) -> None:
     await parades.save(
-        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id="c"
+        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id=COURSE_ID
     )
 
     started = start(client, len(JPEG))

@@ -8,13 +8,14 @@ from app.domain.density import bin_of_metres, classify, total_bins
 from app.rate_limits import DeviceIssueLimit
 from app.repositories.parades import ParadesMemory
 from app.repositories.presences import PresencesMemory
+from tests.conftest import COURSE_ID
 
 LENGTH = 4106.24
 
 
 async def add_parade(parades: ParadesMemory) -> None:
     await parades.save(
-        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id="c"
+        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id=COURSE_ID
     )
 
 

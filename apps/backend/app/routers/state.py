@@ -10,7 +10,7 @@ from fastapi.sse import EventSourceResponse, ServerSentEvent
 from app.domain.progress import waypoint_passes
 from app.live import StateReader, StateReaderDep
 from app.realtime import Broadcaster, BroadcasterDep
-from app.repositories.courses import CourseDep
+from app.repositories.courses import CoursesRepoDep, course_of
 from app.repositories.parades import ParadeListDep, ParadesRepoDep, resolve_parade
 from app.repositories.state import StateRepoDep
 from app.routers.schedule import ParadeOut, parade_out
@@ -113,14 +113,14 @@ async def read_progress(
     parades: ParadesRepoDep,
     parade_list: ParadeListDep,
     state: StateRepoDep,
-    course: CourseDep,
+    courses: CoursesRepoDep,
     response: Response,
 ) -> Progress:
     """At what time the head went past each waypoint."""
     parade = await resolve_parade(parades, parade_list, parade_id)
     if parade is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Ese desfile no existe.")
-    passes = waypoint_passes(course, await state.read_progress(parade))
+    passes = waypoint_passes(await course_of(courses, parade), await state.read_progress(parade))
     response.headers["Cache-Control"] = "public, max-age=30, stale-while-revalidate=120"
     return Progress(
         parade=parade_out(parade),

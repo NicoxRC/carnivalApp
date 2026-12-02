@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 from app.domain.positions import HANDOVER, BatchError, validate_batch
 from app.permissions import Permission, permissions_for
 from app.push import NotifyNearbyDep
-from app.repositories.courses import CourseDep
+from app.repositories.courses import CoursesRepoDep, course_of
 from app.repositories.parades import (
     ParadeListDep,
     ParadeNotFound,
@@ -33,7 +33,7 @@ async def receive_positions(
     parades: ParadesRepoDep,
     parade_list: ParadeListDep,
     state: StateRepoDep,
-    course: CourseDep,
+    courses: CoursesRepoDep,
     notify_nearby: NotifyNearbyDep,
     background: BackgroundTasks,
 ) -> PositionsResult:
@@ -58,6 +58,8 @@ async def receive_positions(
     parade = await resolve_parade(parades, parade_list, asked)
     if parade is None:
         raise NO_PARADE
+    # The course of that parade, which is not the current one's if it was named.
+    course = await course_of(courses, parade)
 
     now = datetime.now(UTC)
     try:

@@ -12,7 +12,7 @@ from app.push import NearbyNotifier, Notification, get_push_config, notification
 from app.repositories.parades import ParadesMemory
 from app.repositories.push_subscriptions import PushSubscription, PushSubscriptionsMemory
 from app.repositories.state import LivePosition, LiveState
-from tests.conftest import FakeSender, MakeUser, auth
+from tests.conftest import COURSE_ID, FakeSender, MakeUser, auth
 
 NOW = datetime(2027, 1, 6, 15, 0, tzinfo=UTC)
 URL = "/api/push-subscriptions"
@@ -26,7 +26,7 @@ PARADE = Parade(
     date="2027-01-06",
     start_time="10:00",
     state="in_progress",
-    course_id="c",
+    course_id=COURSE_ID,
     run_started_at=NOW - timedelta(hours=5),
 )
 
@@ -217,7 +217,7 @@ def test_notification_rounds_to_five_minutes() -> None:
 
 async def add_parade(parades: ParadesMemory) -> None:
     await parades.save(
-        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id="c"
+        id="d6-1", name="Desfile Magno", date="2999-01-06", start_time="10:00", course_id=COURSE_ID
     )
 
 

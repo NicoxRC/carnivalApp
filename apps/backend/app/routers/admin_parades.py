@@ -9,6 +9,7 @@ from app.domain.parades import STATE_AFTER, ParadeAction, ParadeState, current_p
 from app.permissions import Permission
 from app.repositories.courses import CoursesRepoDep
 from app.repositories.parades import ParadeListDep, ParadeNotFound, ParadesRepoDep
+from app.repositories.push_subscriptions import PushSubscriptionsRepoDep
 from app.routers.schedule import ParadeOut, parade_out
 from app.schemas import Schema
 from app.security import require, require_any
@@ -31,6 +32,8 @@ class ParadeBody(Schema):
     name: str = ""
     date: str = ""
     start_time: str = ""
+    # Which course it walks. Left out: the one it had, or the last one loaded.
+    course_id: str = ""
 
 
 class ActionBody(Schema):
@@ -66,10 +69,13 @@ async def save_parade(
     parades: ParadesRepoDep,
     courses: CoursesRepoDep,
     parade_list: ParadeListDep,
+    subscriptions: PushSubscriptionsRepoDep,
 ) -> ParadeOut:
-    """Creates the parade with that id or changes its name, date and time.
+    """Creates the parade with that id or changes its name, date, time and course.
 
     The state is not touched here: that is `PATCH`, with another permission.
+    The course of a parade that already started cannot change: its positions
+    are stored as metres along it.
     """
     if not IS_ID.match(parade_id):
         raise bad_request("El id solo puede llevar minúsculas, números y guiones.")
@@ -83,16 +89,35 @@ async def save_parade(
     if not IS_TIME.match(start_time):
         raise bad_request("Falta la hora de inicio.")
 
-    course = await courses.current()
-    if course is None:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "La senda no está cargada.")
+    existing = await parades.by_id(parade_id)
+    asked = body.course_id.strip()
+    if asked:
+        if await courses.by_id(asked) is None:
+            raise bad_request("No existe esa senda.")
+        course_id = asked
+    elif existing is not None:
+        course_id = existing.course_id
+    else:
+        course = await courses.current()
+        if course is None:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "La senda no está cargada.")
+        course_id = course.id
+
+    changes_course = existing is not None and existing.course_id != course_id
+    if changes_course and existing is not None and existing.state != "scheduled":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "El desfile ya empezó: no se le puede cambiar la senda."
+        )
     parade = await parades.save(
         id=parade_id,
         name=name,
         date=date,
         start_time=normalize_time(start_time),
-        course_id=course.id,
+        course_id=course_id,
     )
+    if changes_course:
+        # They wait at metres of the old course.
+        await subscriptions.delete_for_parades([parade_id])
     parade_list.forget()
     return parade_out(parade)
 
