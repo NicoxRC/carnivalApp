@@ -225,12 +225,13 @@ header Railway sets (`X-Real-IP` / last hop of `X-Forwarded-For`), never from th
 
 ## Deployment and dependencies
 
-- **Each push to `trunk` deploys on its own**, from configuration kept in the repo; each app
-  redeploys only when its folder changes. Terraform (#33, #36) is paused.
-- **Backend on Railway** (`apps/backend/railway.json`): built from `apps/backend/Dockerfile`,
-  `alembic upgrade head` as the pre-deploy step (a failing migration cancels the deploy and
-  the previous version keeps running), `/api/health` as the healthcheck, one replica because
-  the rate limits live in memory. Railway's Postgres hands out a `postgresql://` URL; the
+- **Each push to `trunk` deploys on its own.** Terraform (#33, #36) is paused.
+- **Backend on Railway**: built from `apps/backend/Dockerfile`, `alembic upgrade head` as the
+  pre-deploy step (a failing migration cancels the deploy and the previous version keeps
+  running), one replica because the rate limits live in memory. These settings live in
+  Railway's service panel, not in the repo: Railway no longer reads a `railway.json` in new
+  services (#147). If the pre-deploy step is missing, migrations do not run. Terraform will
+  take them. Railway's Postgres hands out a `postgresql://` URL; the
   settings switch it to the async driver.
 - **Web on Cloudflare** (`apps/web/wrangler.jsonc`): a static export (`output: "export"`;
   every route is static) served with Workers Static Assets. `headers()` does not run on a
