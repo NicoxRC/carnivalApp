@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { requestApi } from "@/lib/api/client";
 import { parsePushStatus } from "@/lib/api/photos";
-import type { Eta } from "@/lib/eta";
+import type { Eta } from "@onde/core/eta";
 import { takeWantedAlert } from "@/lib/onboarding";
 
 export type AlertState =

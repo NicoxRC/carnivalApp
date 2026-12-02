@@ -1,6 +1,6 @@
-import { parseCourse } from "../src/lib/api/course";
-import { positionForApi } from "../src/lib/api/positions";
-import type { Course } from "../src/lib/types";
+import { parseCourse } from "@onde/core/api/course";
+import { positionForApi } from "@onde/core/api/positions";
+import type { Course } from "@onde/core/types";
 import { REPORT_INTERVAL_MS, ParadeSimulator } from "../src/lib/simulation/engine";
 
 const LOCAL_URL = "http://localhost:8000";

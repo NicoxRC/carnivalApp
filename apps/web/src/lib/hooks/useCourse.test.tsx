@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useCourse, useCourseById } from "@/lib/hooks/useCourse";
 import { json, mockFetch } from "@/test/api";
-import { SAMPLE_COURSE_API } from "@/test/course";
+import { SAMPLE_COURSE_API } from "@onde/core/test/course";
 
 const OTHER_API = { ...SAMPLE_COURSE_API, id: "d4", name: "Senda del 4" };
 

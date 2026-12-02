@@ -23,7 +23,7 @@ import {
   startEditing,
   type CourseDraft,
 } from "@/lib/courseDraft";
-import { WAYPOINT_KINDS, type Course, type WaypointKind } from "@/lib/types";
+import { WAYPOINT_KINDS, type Course, type WaypointKind } from "@onde/core/types";
 
 // MapLibre is heavy: loaded only when a course is opened.
 const CourseEditorMap = dynamic(() => import("@/components/admin/CourseEditorMap"), {

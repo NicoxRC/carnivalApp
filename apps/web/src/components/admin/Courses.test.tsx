@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CourseEditorMapProps } from "@/components/admin/CourseEditorMap";
 import { CoursesAdmin } from "@/components/admin/Courses";
 import { json, logIn, mockFetch } from "@/test/api";
-import { SAMPLE_COURSE_API } from "@/test/course";
+import { SAMPLE_COURSE_API } from "@onde/core/test/course";
 
 // Each tap of the fake map lands 0.005° further north than the previous one.
 const taps = vi.hoisted(() => ({ count: 0 }));

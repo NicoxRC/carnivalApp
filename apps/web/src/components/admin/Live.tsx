@@ -15,12 +15,12 @@ import {
   useTeam,
   type Can,
 } from "@/components/admin/common";
-import { noSignal } from "@/lib/eta";
-import { shortDistance, timeAgo } from "@/lib/format";
+import { noSignal } from "@onde/core/eta";
+import { shortDistance, timeAgo } from "@onde/core/format";
 import { useParadeState, useClock } from "@/lib/hooks/useParadeState";
-import { describePosition } from "@/lib/course";
+import { describePosition } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
-import { POSTS, type Post } from "@/lib/types";
+import { POSTS, type Post } from "@onde/core/types";
 
 const ParadeMap = dynamic(() => import("@/components/ParadeMap"), {
   ssr: false,

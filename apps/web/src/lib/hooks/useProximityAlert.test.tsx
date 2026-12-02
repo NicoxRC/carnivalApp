@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Eta } from "@/lib/eta";
+import type { Eta } from "@onde/core/eta";
 import { useProximityAlert } from "@/lib/hooks/useProximityAlert";
 import { saveWantedAlert } from "@/lib/onboarding";
 

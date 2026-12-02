@@ -1,5 +1,5 @@
 import { requestApi } from "@/lib/api/client";
-import { obj, str } from "@/lib/api/parse";
+import { obj, str } from "@onde/core/api/parse";
 
 const KEY = "sed:signed-device";
 

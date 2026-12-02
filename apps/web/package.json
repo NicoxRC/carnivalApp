@@ -18,14 +18,14 @@
     "predev": "npm run -s map:worker",
     "prebuild": "npm run -s map:worker",
     "lint": "eslint . --max-warnings=0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "postinstall": "npm install --prefix ../../packages/core --no-audit --no-fund --loglevel=error"
   },
   "dependencies": {
-    "@turf/along": "^7.2.0",
+    "@onde/core": "file:../../packages/core",
     "@turf/helpers": "^7.2.0",
     "@turf/length": "^7.2.0",
     "@turf/line-slice-along": "^7.4.0",
-    "@turf/nearest-point-on-line": "^7.2.0",
     "maplibre-gl": "^6.17.0",
     "next": "^15.5.29",
     "pmtiles": "^4.5.0",

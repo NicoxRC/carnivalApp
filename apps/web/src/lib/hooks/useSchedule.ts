@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { requestApi } from "@/lib/api/client";
-import { parseSchedule, type Schedule } from "@/lib/api/schedule";
+import { parseSchedule, type Schedule } from "@onde/core/api/schedule";
 
 export function useSchedule(): Schedule | null {
   const [p, setSchedule] = useState<Schedule | null>(null);

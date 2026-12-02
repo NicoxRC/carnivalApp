@@ -1,5 +1,5 @@
 import { ApiError, requestApi } from "@/lib/api/client";
-import { parseSession, parseSessionUser, type SessionUser } from "@/lib/api/auth";
+import { parseSession, parseSessionUser, type SessionUser } from "@onde/core/api/auth";
 
 const KEY = "sed:session";
 

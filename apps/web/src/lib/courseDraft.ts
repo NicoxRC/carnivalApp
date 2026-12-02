@@ -1,7 +1,7 @@
 import turfLength from "@turf/length";
 import { lineString } from "@turf/helpers";
 
-import type { WaypointKind } from "@/lib/types";
+import type { WaypointKind } from "@onde/core/types";
 
 // A course while the team draws it in the panel. The line is the points in
 // order, from the start to the finish, straight between them: the parade does

@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError, requestApi, apiUrl } from "@/lib/api/client";
-import { parseParadeState } from "@/lib/api/state";
-import type { ParadeState } from "@/lib/types";
+import { parseParadeState } from "@onde/core/api/state";
+import type { ParadeState } from "@onde/core/types";
 
 export type Connection = "connecting" | "live" | "retrying" | "offline";
 

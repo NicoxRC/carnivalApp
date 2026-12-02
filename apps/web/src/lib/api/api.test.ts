@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 
-import { parsePositionsResult, parseSession, parseSessionUser } from "@/lib/api/auth";
+import { parsePositionsResult, parseSession, parseSessionUser } from "@onde/core/api/auth";
 import { slugId } from "@/components/admin/common";
 import { parseTeam, parseTeamUser } from "@/lib/api/admin";
-import { parseAdminBusinesses, parseBusinesses } from "@/lib/api/businesses";
+import { parseAdminBusinesses, parseBusinesses } from "@onde/core/api/businesses";
 import { DEV_API, apiUrl, resolveApiBase } from "@/lib/api/client";
-import { parseCourse } from "@/lib/api/course";
-import { parseDensity } from "@/lib/api/density";
+import { parseCourse } from "@onde/core/api/course";
+import { parseDensity } from "@onde/core/api/density";
 import { parsePhotos, parsePushStatus, parseUploadGrant } from "@/lib/api/photos";
-import { positionForApi } from "@/lib/api/positions";
-import { parseProgress, parseSchedule } from "@/lib/api/schedule";
-import { parseParadeState } from "@/lib/api/state";
-import type { PositionInput } from "@/lib/types";
-import { SAMPLE_COURSE, SAMPLE_COURSE_API } from "@/test/course";
+import { positionForApi } from "@onde/core/api/positions";
+import { parseProgress, parseSchedule } from "@onde/core/api/schedule";
+import { parseParadeState } from "@onde/core/api/state";
+import type { PositionInput } from "@onde/core/types";
+import { SAMPLE_COURSE, SAMPLE_COURSE_API } from "@onde/core/test/course";
 
 function quietly<T>(f: () => T): T {
   const original = console.warn;

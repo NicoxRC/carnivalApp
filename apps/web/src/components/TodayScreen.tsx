@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useEffect, useMemo } from "react";
 
 import { Announcements } from "@/components/Announcements";
-import { computeEta } from "@/lib/eta";
-import { minutesOfTime, minuteOfDayInPasto, dateParts } from "@/lib/dates";
-import { shortDistance, timeOfDay } from "@/lib/format";
-import { haversineDistance } from "@/lib/geo";
+import { computeEta } from "@onde/core/eta";
+import { minutesOfTime, minuteOfDayInPasto, dateParts } from "@onde/core/dates";
+import { shortDistance, timeOfDay } from "@onde/core/format";
+import { haversineDistance } from "@onde/core/geo";
 import { useBusinesses } from "@/lib/hooks/useBusinesses";
 import { useParadeState, useClock } from "@/lib/hooks/useParadeState";
 import { useSchedule } from "@/lib/hooks/useSchedule";
 import { useUserLocation } from "@/lib/hooks/useUserLocation";
 import { useLanguage } from "@/lib/i18n";
 import { countMetric } from "@/lib/metrics";
-import { MAX_USER_OFFSET_M } from "@/lib/course";
+import { MAX_USER_OFFSET_M } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
 
 function SunIcon() {

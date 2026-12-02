@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { parsePositionsResult } from "@/lib/api/auth";
+import { parsePositionsResult } from "@onde/core/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { authRequest } from "@/lib/session";
 

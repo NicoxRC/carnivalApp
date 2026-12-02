@@ -3,8 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { requestApi } from "@/lib/api/client";
-import { parseCourse } from "@/lib/api/course";
-import type { Course } from "@/lib/types";
+import { parseCourse } from "@onde/core/api/course";
+import type { Course } from "@onde/core/types";
 
 // The course of the current parade, read once and shared: the map, the ETA bar
 // and the cards all ask for it, and it is one request, not one per component.

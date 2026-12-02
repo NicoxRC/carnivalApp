@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 
-import type { Eta } from "@/lib/eta";
-import { shortDistance, timeAgo, shortTime } from "@/lib/format";
+import type { Eta } from "@onde/core/eta";
+import { shortDistance, timeAgo, shortTime } from "@onde/core/format";
 import { useProximityAlert } from "@/lib/hooks/useProximityAlert";
 import type { Connection } from "@/lib/hooks/useParadeState";
 import { useLanguage, type Translator } from "@/lib/i18n";
-import { describePosition } from "@/lib/course";
-import type { Course, ParadeState } from "@/lib/types";
+import { describePosition } from "@onde/core/course";
+import type { Course, ParadeState } from "@onde/core/types";
 
 interface Props {
   course: Course;

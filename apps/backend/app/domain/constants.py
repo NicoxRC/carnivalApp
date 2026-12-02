@@ -7,7 +7,7 @@ backend, removed in #88: the backend is now their only home.
 
 from datetime import timedelta
 
-# apps/web/src/lib/density.ts · BIN_M
+# packages/core/src/density.ts · BIN_M
 # Size of a stretch. 100 m is about a block: enough to decide where to stand.
 BIN_M = 100
 
@@ -15,7 +15,7 @@ BIN_M = 100
 # Only whoever reported in the last few minutes counts.
 DENSITY_WINDOW = timedelta(minutes=5)
 
-# apps/web/src/lib/density.ts · MIN_USERS_GLOBAL
+# packages/core/src/density.ts · MIN_USERS_GLOBAL
 # Below this the sample stands for nothing and the whole layer is turned off.
 # It is the safeguard against "the map says empty where there are five
 # thousand people".
@@ -38,32 +38,32 @@ DEVICES_PER_IP_PER_HOUR = 300
 # share the IP of a mobile carrier.
 SIGNUPS_PER_IP_PER_HOUR = 60
 
-# apps/web/src/lib/eta.ts · MIN_SPEED_MS
+# packages/core/src/eta.ts · MIN_SPEED_MS
 # Parades stop a lot. Without this floor the ETA shoots off to infinity.
 MIN_SPEED_MS = 0.3 / 3.6
 
-# apps/web/src/lib/eta.ts · NOMINAL_SPEED_MS
+# packages/core/src/eta.ts · NOMINAL_SPEED_MS
 # What is assumed until there is enough history to measure: 1.2 km/h. An
 # honest constant is better than a measured number that measures nothing.
 NOMINAL_SPEED_MS = 1.2 / 3.6
 
-# apps/web/src/lib/eta.ts · MIN_RELIABLE_WINDOW_S
+# packages/core/src/eta.ts · MIN_RELIABLE_WINDOW_S
 # Below this window the measured speed is not trusted.
 MIN_RELIABLE_WINDOW_S = 90
 
-# apps/web/src/lib/eta.ts · MAX_SPEED_MS
+# packages/core/src/eta.ts · MAX_SPEED_MS
 # Above 6 km/h it is a GPS jump or a reporter who reappeared somewhere else,
 # not a fast parade: the measurement is thrown away.
 MAX_SPEED_MS = 6 / 3.6
 
-# apps/web/src/lib/types.ts · SPEED_WINDOW_MS
+# packages/core/src/types.ts · SPEED_WINDOW_MS
 # The window averaged to estimate the speed of the head.
 SPEED_WINDOW = timedelta(minutes=10)
 
-# apps/web/src/lib/types.ts · MIN_ADVANCE_M
+# packages/core/src/types.ts · MIN_ADVANCE_M
 # Without advancing more than this during `STOPPED_AFTER`, it is stopped.
 MIN_PROGRESS_M = 25
 
-# apps/web/src/lib/types.ts · STOPPED_MS
+# packages/core/src/types.ts · STOPPED_MS
 # The hard threshold: only here is "the parade is stopped" said.
 STOPPED_AFTER = timedelta(minutes=10)

@@ -3,7 +3,7 @@
 Every number is stored in E.164 (`+573001234567`), so `300 123 4567`,
 `+57 300-123-4567` and `573001234567` are the same account. Without a country
 code the number is taken as a Colombian mobile, which is what nearly everyone
-at the Carnival has. The web does the same in `apps/web/src/lib/phone.ts`.
+at the Carnival has. The web does the same in `packages/core/src/phone.ts`.
 """
 
 import re

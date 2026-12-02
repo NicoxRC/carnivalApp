@@ -15,9 +15,9 @@ import {
   type Can,
 } from "@/components/admin/common";
 import { parseCourseSummaries, type CourseSummary } from "@/lib/api/admin";
-import { dateParts } from "@/lib/dates";
-import { EVENT_CATEGORIES } from "@/lib/schedule";
-import type { EventCategory, Parade, ScheduleEvent } from "@/lib/types";
+import { dateParts } from "@onde/core/dates";
+import { EVENT_CATEGORIES } from "@onde/core/schedule";
+import type { EventCategory, Parade, ScheduleEvent } from "@onde/core/types";
 
 const MapPicker = dynamic(() => import("@/components/admin/MapPicker"), {
   ssr: false,

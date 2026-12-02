@@ -1,0 +1,29 @@
+{
+  "name": "@onde/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The logic the web and the mobile app share: ETA, course, dates, texts and the checks of the backend's responses.",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@turf/along": "^7.2.0",
+    "@turf/helpers": "^7.2.0",
+    "@turf/length": "^7.2.0",
+    "@turf/nearest-point-on-line": "^7.2.0"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.14",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

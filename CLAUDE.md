@@ -8,8 +8,10 @@ working contract: follow it.
 **Onde** (formerly *Sigue el Desfile*): an app to follow live the parades of the Carnaval de Negros y Blancos
 in Pasto. Today it is a PWA in Next.js 15 + React 19 + TypeScript + Tailwind 4 + MapLibre,
 with its backend in **FastAPI + PostgreSQL in `apps/backend/`**. The backend deploys on Railway
-and the web on Cloudflare, on every push to `trunk`; later comes an Expo app for the App Store and Play Store. The web has no
-backend of its own any more (removed in #88): everything comes from `apps/backend/`.
+and the web on Cloudflare, on every push to `trunk`. The native app for the App Store and Play Store
+is an **Expo app in `apps/mobile/`** (milestone "Mobile app"). The web and the app share their
+pure logic through `packages/core/`. The web has no backend of its own any more (removed in
+#88): everything comes from `apps/backend/`.
 
 **Plans live in milestones and issues, not in the repo.** Each issue is self-contained
 (what, why, dependencies, acceptance). Before working one, follow "Working an issue with an
@@ -46,8 +48,11 @@ this repo rule takes priority.
 
 ## Commands
 
-The apps live in `apps/`: `apps/web/` (Next.js), `apps/backend/` (FastAPI) and, when it
-starts, `apps/mobile/` (Expo). Docs, design, secrets, Nix, `justfile` and CI stay in the root.
+The apps live in `apps/`: `apps/web/` (Next.js), `apps/backend/` (FastAPI) and
+`apps/mobile/` (Expo). The logic the web and the app share (ETA, course, dates, texts, the
+checks of the backend's responses) lives in `packages/core/` and both import it as
+`@onde/core/<file>`; each app's `npm install` also installs its dependencies. Docs, design,
+secrets, Nix, `justfile` and CI stay in the root.
 
 Web (from `apps/web/`):
 
@@ -63,6 +68,20 @@ npm run map:style    # regenerates src/data/map-style.json (base map colours)
 npm run push:keys    # generates the VAPID keys for push notifications
 npm run icons        # exports the PNGs from public/icon.svg
 ```
+
+Mobile (from `apps/mobile/`; needs `EXPO_PUBLIC_API_URL`, the backend's address as the phone
+reaches it, for example `http://192.168.1.20:8000`):
+
+```bash
+npm install
+npx expo start       # dev server: scan the QR with Expo Go
+npm run typecheck    # types
+npm run lint         # ESLint (Expo's rules), no warnings allowed
+npm test             # tests (Jest + Testing Library): src/**/*.test.{ts,tsx}, never inside src/app
+npx expo install <pkg>   # add a dependency at the version that matches the SDK
+```
+
+Shared logic (from `packages/core/`): `npm run typecheck` and `npm test` (Vitest).
 
 Backend (see `docs/backend/ARCHITECTURE.md`):
 
@@ -99,7 +118,10 @@ applies and read it in full before writing code.** If several apply, read them a
 | Moving the current web to native | `expo-web-to-native`, `expo-project-structure` |
 | Screens and navigation | `expo-native-ui`, `expo-router`, `vercel-react-native-skills` |
 | Data and network | `expo-data-fetching` |
-| Builds, stores and updates | `expo-dev-client`, `eas-app-stores`, `eas-update`, `expo-upgrade` |
+| Native components (sheets, pickers, switches) | `expo-ui` (check it before any community library) |
+| Theme and reusable components | `expo-design-system` (the tokens live in `apps/mobile/src/theme.ts`) |
+| Motion, gestures and haptics | `expo-animation` |
+| Builds, stores and updates | `expo-dev-client`, `eas-app-stores`, `eas-update`, `eas-workflows`, `expo-upgrade` |
 
 If a skill recommends something that clashes with the project's docs or with a decision
 already made in `README.md`, **the project's docs win**. The visual design is already
@@ -112,8 +134,8 @@ and update this table in the same PR.
 ## Things that are not obvious
 
 - **The course is 1D.** Every point is projected onto the route and reduced to "metres
-  from the start" (`apps/web/src/lib/course.ts`). The ETA is arithmetic on that number
-  (`apps/web/src/lib/eta.ts`). If something starts reasoning in 2D, it is probably badly framed.
+  from the start" (`packages/core/src/course.ts`). The ETA is arithmetic on that number
+  (`packages/core/src/eta.ts`). If something starts reasoning in 2D, it is probably badly framed.
 - **The data is sample data.** The course, the waypoints, the businesses and the schedule
   are not real. Do not present them as official.
 - **An agent never decrypts or displays the secrets in `secrets/`.** No `sops -d`, no
@@ -121,24 +143,30 @@ and update this table in the same PR.
   the migrations with the development secrets use `just dev` or `just migrate`, which
   print nothing. A hook (`.claude/hooks/protect-secrets.py`) blocks it; it is a safety net,
   not permission to try.
-- **Never put a secret in a `NEXT_PUBLIC_` variable**: it is published to the browser. The
-  web has no server secrets; they all live in the backend.
+- **Never put a secret in a `NEXT_PUBLIC_` or `EXPO_PUBLIC_` variable**: it is published to
+  the browser or bundled into the app. Neither has server secrets; they all live in the backend.
 - **Every write goes through the backend's permissions** (`apps/backend/app/permissions.py`).
   Reading is public; writing requires a user with the right permission. The role of a
   position is set by the server, never by the reporter's body.
 - **There is no "the" parade: there is the CURRENT parade**, which the backend resolves. The
   client never sends a parade id. An id that does not exist gives 404; one is never
   created by asking for it.
-- **"Today" and "now" go through `apps/web/src/lib/dates.ts`** (Pasto time). No
+- **"Today" and "now" go through `packages/core/src/dates.ts`** (Pasto time). No
   `toISOString().slice(0, 10)` and no `getHours()`.
 - **A value the service worker served from the cache (`X-From-Cache`) is not a new
   value.** `useParadeState` tells them apart; do not break that.
-- **Every text the public sees goes in `apps/web/src/lib/i18n-texts.ts`**, in Spanish and English.
+- **Every text the public sees goes in `packages/core/src/i18n-texts.ts`**, in Spanish and English.
   The Spanish keeps the Pasto *voseo* of the design. The team's panels are Spanish only.
 - **If the code starts storing a new piece of data about people, `/privacy` changes in
   the same PR.**
 - **If you change logic in `eta.ts`, `course.ts` or `dates.ts`, add or adjust its test.**
 - **The base map is a file of our own** (`apps/web/public/map/pasto.pmtiles`). If it changes,
   `VERSION` in `apps/web/public/sw.js` has to be bumped.
-- **The web uses the backend's HTTP contract as it is**: the same field names and values.
-  `apps/web/src/lib/api/` only checks the shape of what arrives; it does not rename anything.
+- **The web and the app use the backend's HTTP contract as it is**: the same field names and
+  values. `packages/core/src/api/` only checks the shape of what arrives; it does not rename
+  anything.
+- **Logic both apps need lives once, in `packages/core/`**: never copy it into `apps/mobile/`.
+  It is pure TypeScript: no React, no DOM, no React Native, no `process.env`. A change there
+  runs the web's and the app's CI.
+- **The app is the public part only.** The team's panels (reporter, admin, course editor)
+  stay on the web.

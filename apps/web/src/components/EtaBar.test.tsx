@@ -2,9 +2,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EtaBar } from "@/components/EtaBar";
-import type { Eta } from "@/lib/eta";
+import type { Eta } from "@onde/core/eta";
 import { setLanguage } from "@/lib/i18n";
-import { SAMPLE_COURSE } from "@/test/course";
+import { SAMPLE_COURSE } from "@onde/core/test/course";
 
 const CASES: [Eta, string, string][] = [
   [

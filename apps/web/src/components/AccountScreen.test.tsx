@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AccountScreen, type AccountMode } from "@/components/AccountScreen";
-import type { Preferences } from "@/lib/api/accounts";
+import type { Preferences } from "@onde/core/api/accounts";
 import { setLanguage } from "@/lib/i18n";
 import { json, mockFetch } from "@/test/api";
 

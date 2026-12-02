@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { shortDistance } from "@/lib/format";
+import { shortDistance } from "@onde/core/format";
 import { useLanguage, type TextKey, type Translator } from "@/lib/i18n";
 import {
   DEMO_BODY,

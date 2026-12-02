@@ -3,9 +3,9 @@
 import { useState } from "react";
 
 import { api, failureText, INPUT_CLASS, POST_COLOR, POST_NAME, SecondaryButton, useTeam, type Can } from "@/components/admin/common";
-import { timeAgo } from "@/lib/format";
+import { timeAgo } from "@onde/core/format";
 import { useClock } from "@/lib/hooks/useParadeState";
-import { POSTS, type Post, type Role, type TeamUser } from "@/lib/types";
+import { POSTS, type Post, type Role, type TeamUser } from "@onde/core/types";
 
 const ROLE_LABEL: Record<Exclude<Role, "ingest">, { name: string; help: string }> = {
   admin: { name: "Admin", help: "todo" },

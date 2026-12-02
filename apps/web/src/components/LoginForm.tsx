@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import type { SessionUser } from "@/lib/api/auth";
+import type { SessionUser } from "@onde/core/api/auth";
 import { ApiError } from "@/lib/api/client";
 import { logIn } from "@/lib/session";
 

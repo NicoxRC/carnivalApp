@@ -1,6 +1,6 @@
 """How fast the head of the parade is going.
 
-The ETA the user sees is computed on the phone (`apps/web/src/lib/eta.ts`). The backend
+The ETA the user sees is computed on the phone (`packages/core/src/eta.ts`). The backend
 only needs the speed, to know whom to send "the parade is getting close".
 """
 

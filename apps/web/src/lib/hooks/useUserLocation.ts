@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { MAX_USER_OFFSET_M, projectOnCourse, type Projection } from "@/lib/course";
-import type { Course } from "@/lib/types";
+import { MAX_USER_OFFSET_M, projectOnCourse, type Projection } from "@onde/core/course";
+import type { Course } from "@onde/core/types";
 
 export type LocationPermission = "unknown" | "asking" | "granted" | "denied" | "error";
 

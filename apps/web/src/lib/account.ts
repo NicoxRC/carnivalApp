@@ -1,4 +1,4 @@
-import { parseAccount, parseAccountSession, type Account, type Preferences } from "@/lib/api/accounts";
+import { parseAccount, parseAccountSession, type Account, type Preferences } from "@onde/core/api/accounts";
 import { ApiError, requestApi } from "@/lib/api/client";
 
 /**

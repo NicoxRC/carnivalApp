@@ -1,6 +1,6 @@
-import { bool, list, num, numOrNull, obj, oneOf, oneOfOrNull, str } from "@/lib/api/parse";
-import { parseCourse } from "@/lib/api/course";
-import { POSTS, ROLES, type Course, type Role, type TeamUser } from "@/lib/types";
+import { bool, list, num, numOrNull, obj, oneOf, oneOfOrNull, str } from "@onde/core/api/parse";
+import { parseCourse } from "@onde/core/api/course";
+import { POSTS, ROLES, type Course, type Role, type TeamUser } from "@onde/core/types";
 
 export function parseTeamUser(v: unknown): TeamUser {
   const o = obj(v, "the user");

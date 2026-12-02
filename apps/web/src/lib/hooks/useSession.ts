@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import type { SessionUser } from "@/lib/api/auth";
+import type { SessionUser } from "@onde/core/api/auth";
 import { clearSession, readMe } from "@/lib/session";
 
 export type SessionState =

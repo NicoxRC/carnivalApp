@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 
 import { requestApi } from "@/lib/api/client";
-import { parseBusinesses } from "@/lib/api/businesses";
-import type { Business } from "@/lib/types";
+import { parseBusinesses } from "@onde/core/api/businesses";
+import type { Business } from "@onde/core/types";
 
 export function useBusinesses(active: boolean): Business[] {
   const [businesses, setBusinesses] = useState<Business[]>([]);
