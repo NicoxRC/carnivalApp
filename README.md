@@ -99,8 +99,8 @@ course.
 
 Ordered by what hurts most if ignored.
 
-**1. Deploy with HTTPS, with the keys.** The configuration is in the repo (the backend on
-Railway, the web on Cloudflare); the projects still have to be created and connected. Photos need the R2 bucket and push needs the VAPID keys, both in the backend's
+**1. Deploy with HTTPS, with the keys.** The backend runs on Railway (its deploy settings
+live in Railway's panel, see `docs/backend/ARCHITECTURE.md`) and the web on Cloudflare. Photos need the R2 bucket and push needs the VAPID keys, both in the backend's
 secrets. And without HTTPS the reporters' panel cannot be tested on a phone: the browser
 does not hand over GPS or keep the screen on over `http://` (except on `localhost`).
 
