@@ -244,7 +244,9 @@ Everything that writes goes through the backend, with users, roles and permissio
 `/reporter`. A dark, minimal screen, designed for four hours in the hand in full sun.
 
 1. The reporter logs in with their email and password (once a day) and taps **Empezar a
-   reportar**. Their post (head, middle or tail) comes from their user.
+   reportar**. Their post (head, middle or tail) comes from their user. An admin or a
+   coordinator without a post picks one before starting; the substitutes' rule below does
+   not apply to them, and the panel warns about it.
 2. From there **GPS goes out on its own every 20 s**. Nothing has to be touched.
 3. **«Estoy aquí»** sends instantly. For when the parade stops or starts again.
 4. If GPS is no good, they mark **by reference point** (the list of waypoints).
@@ -260,6 +262,12 @@ something odd, they notice at once.
 open. They do not get in the way: while the holder sends, the substitute sees «de
 respaldo» and their points do not go in; if the holder goes silent for a minute, the
 substitute takes the role on their own.
+
+**In the app.** The same thing is in the mobile app, under Cuenta → «Soy del equipo». There
+the position **keeps going out with the screen locked**, as long as the app is not closed:
+the location runs as a background task (`apps/mobile/src/hooks/use-reporting.ts`) that only
+lives while the person is reporting, with "while using the app" as its only permission. It
+does not work in Expo Go.
 
 **It needs HTTPS.** Over `http://` (outside `localhost`) the browser does not hand over
 GPS; the panel warns about it.
@@ -492,7 +500,7 @@ apps/
     public/sw.js            service worker: offline, map and push notifications
     public/map/             Pasto tiles and label fonts
   backend/                the FastAPI backend (see docs/backend/ARCHITECTURE.md)
-  mobile/                 the Expo app (Expo Router), the public part only
+  mobile/                 the Expo app (Expo Router): the public part and reporting
     src/
       app/(tabs)/             Mapa, Hoy, Desfiles, Cuenta: every file here is a route
       components/             reusable UI
@@ -505,6 +513,7 @@ packages/
       course.ts               1D projection (Turf)
       eta.ts                  speed, ranges, stops, no signal
       dates.ts                dates in Pasto time
+      reporting.ts            who may report, which GPS readings are good, the queue
       i18n-texts.ts           Spanish and English
       api/                    the backend's contract: response checks
       *.test.ts               tests (npm test)

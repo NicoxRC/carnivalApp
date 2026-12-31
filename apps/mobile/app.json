@@ -45,7 +45,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Onde usa tu ubicación para decirte cuánto le falta al desfile para llegar a donde estás."
+          "locationWhenInUsePermission": "Onde usa tu ubicación para decirte cuánto le falta al desfile para llegar a donde estás. Si sos del equipo, también para mostrar por dónde va mientras lo reportás.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ]
     ],

@@ -171,5 +171,6 @@ and update this table in the same PR.
 - **Logic both apps need lives once, in `packages/core/`**: never copy it into `apps/mobile/`.
   It is pure TypeScript: no React, no DOM, no React Native, no `process.env`. A change there
   runs the web's and the app's CI.
-- **The app is the public part only.** The team's panels (reporter, admin, course editor)
-  stay on the web.
+- **The app is the public part, plus reporting the parade** (Cuenta → «Soy del equipo»). The
+  rest of the team's panels (admin, course editor) stay on the web. The team logs in with an
+  email and the public with a phone number: they are never the same session.

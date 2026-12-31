@@ -1,14 +1,15 @@
 import type { Account } from "@onde/core/api/accounts";
 import { normalizePhone } from "@onde/core/phone";
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { MIN_PASSWORD, logIn, signUp } from "@/api/account";
 import { ApiError } from "@/api/client";
 import { Button } from "@/components/button";
+import { Field } from "@/components/field";
 import { accountLoggedIn } from "@/hooks/use-account";
 import { useLanguage, type Translator } from "@/i18n";
-import { colors, fonts, radius, spacing, type } from "@/theme";
+import { colors, fonts, spacing, type } from "@/theme";
 
 export type AccountMode = "signup" | "login";
 
@@ -21,44 +22,6 @@ function failureText(failure: unknown, mode: AccountMode, t: Translator, spanish
   // The backend's own messages are in Spanish: shown as they come only in Spanish.
   if (failure.status === 400 && spanish && !failure.message.startsWith("Error ")) return failure.message;
   return t("acc.failed");
-}
-
-function Field({
-  label,
-  value,
-  onChangeText,
-  invalid = false,
-  ...input
-}: {
-  label: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  invalid?: boolean;
-} & Omit<React.ComponentProps<typeof TextInput>, "value" | "onChangeText" | "style">) {
-  return (
-    <View style={{ gap: 6 }}>
-      <Text style={{ fontFamily: fonts.extraBold, fontSize: 14, color: colors.ink }}>{label}</Text>
-      <TextInput
-        accessibilityLabel={label}
-        value={value}
-        onChangeText={onChangeText}
-        placeholderTextColor={colors.ink3}
-        style={{
-          minHeight: 52,
-          paddingHorizontal: spacing.md,
-          borderRadius: radius.lg,
-          borderCurve: "continuous",
-          borderWidth: 1.5,
-          borderColor: invalid ? colors.alert : colors.line2,
-          backgroundColor: colors.white,
-          fontFamily: fonts.regular,
-          fontSize: 16,
-          color: colors.ink,
-        }}
-        {...input}
-      />
-    </View>
-  );
 }
 
 interface Props {

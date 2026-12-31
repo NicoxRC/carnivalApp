@@ -22,7 +22,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-/** Account: the optional account (create, log in, log out, delete), the language and the privacy page. */
+/** Account: the optional account (create, log in, log out, delete), the language, the privacy page and the team's way in. */
 export function AccountScreen() {
   const { t } = useLanguage();
   const account = useAccount();
@@ -97,6 +97,10 @@ export function AccountScreen() {
 
         <Pressable accessibilityRole="link" onPress={openPrivacy} hitSlop={8}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.ink, textDecorationLine: "underline" }}>{t("menu.privacy")}</Text>
+        </Pressable>
+
+        <Pressable accessibilityRole="link" onPress={() => router.push("/team")} hitSlop={8}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: colors.ink, textDecorationLine: "underline" }}>{t("menu.team")}</Text>
         </Pressable>
 
         {account.state === "in" && (

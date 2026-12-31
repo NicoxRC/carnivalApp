@@ -11,6 +11,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 
 import { loadAccount } from "@/hooks/use-account";
+import { stopLeftoverReporting } from "@/hooks/use-reporting";
 import { useLanguage } from "@/i18n";
 import { Onboarding, hasSeenOnboarding } from "@/screens/onboarding";
 import { colors, fonts } from "@/theme";
@@ -32,6 +33,7 @@ export default function RootLayout() {
   // The account is read once at launch; the Account tab and the onboarding share it.
   useEffect(() => {
     void loadAccount();
+    void stopLeftoverReporting();
   }, []);
 
   useEffect(() => {
@@ -62,6 +64,17 @@ export default function RootLayout() {
             headerBackTitle: t("onb.back"),
             headerTintColor: colors.ink,
             headerStyle: { backgroundColor: colors.paper3 },
+            headerTitleStyle: { fontFamily: fonts.bold },
+          }}
+        />
+        <Stack.Screen
+          name="team"
+          options={{
+            headerShown: true,
+            title: t("team.title"),
+            headerBackTitle: t("onb.back"),
+            headerTintColor: colors.paper,
+            headerStyle: { backgroundColor: colors.ink },
             headerTitleStyle: { fontFamily: fonts.bold },
           }}
         />

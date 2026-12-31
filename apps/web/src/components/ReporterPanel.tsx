@@ -7,17 +7,14 @@ import type { SessionUser } from "@onde/core/api/auth";
 
 import { shortDistance, timeAgo } from "@onde/core/format";
 import { useClock } from "@/lib/hooks/useParadeState";
-import { SEND_INTERVAL_MS, ACCEPTABLE_ACCURACY_M, useReporting, type Reporting } from "@/lib/hooks/useReporting";
+import { useReporting, type Reporting } from "@/lib/hooks/useReporting";
+import { ACCEPTABLE_ACCURACY_M, CHOOSE_WARNING, POST_TEXT, reportAccess, SEND_INTERVAL_MS } from "@onde/core/reporting";
 import { projectOnCourse, describePosition } from "@onde/core/course";
 import { useCourse } from "@/lib/hooks/useCourse";
 import { useSession } from "@/lib/hooks/useSession";
-import type { Post } from "@onde/core/types";
+import { POSTS, type Post } from "@onde/core/types";
 
-const POST_LABEL: Record<Post, { name: string; color: string; help: string }> = {
-  head: { name: "Cabeza", color: "bg-head", help: "Caminá con la primera carroza o comparsa." },
-  middle: { name: "Mitad", color: "bg-middle", help: "Caminá a la mitad del desfile." },
-  tail: { name: "Cola", color: "bg-tail", help: "Caminá con lo último del desfile." },
-};
+const POST_COLOR: Record<Post, string> = { head: "bg-head", middle: "bg-middle", tail: "bg-tail" };
 
 export function ReporterPanel() {
   const { session, retry, loggedIn, logOut, expired } = useSession();
@@ -40,10 +37,10 @@ export function ReporterPanel() {
             <p className="mt-2 text-[15px] text-ink-4">Entrá con el correo y la contraseña que te dio el coordinador.</p>
             <LoginForm tone="dark" expired={session.expired} onLoggedIn={loggedIn} />
           </div>
-        ) : session.user.post === null || !session.user.permissions.includes("positions:own") ? (
+        ) : reportAccess(session.user).kind === "none" ? (
           <NoPost user={session.user} onLogOut={logOut} />
         ) : (
-          <ReportingView user={session.user} post={session.user.post} onLogOut={logOut} onExpired={expired} />
+          <ReportingView user={session.user} onLogOut={logOut} onExpired={expired} />
         )}
       </div>
     </div>
@@ -70,18 +67,18 @@ function NoPost({ user, onLogOut }: { user: SessionUser; onLogOut: () => void })
 
 function ReportingView({
   user,
-  post: userPost,
   onLogOut,
   onExpired,
 }: {
   user: SessionUser;
-  post: Post;
   onLogOut: () => void;
   onExpired: () => void;
 }) {
-  const r = useReporting(onExpired);
+  const access = reportAccess(user);
+  const [chosen, setChosen] = useState<Post | null>(null);
+  const r = useReporting(onExpired, chosen);
   const now = useClock(1000);
-  const post = POST_LABEL[userPost];
+  const post = access.kind === "assigned" ? access.post : chosen;
   const [safe, setSafe] = useState(true);
   useEffect(() => setSafe(window.isSecureContext), []);
 
@@ -93,12 +90,12 @@ function ReportingView({
   return (
     <>
       <header className="flex items-center gap-3">
-        <span className={`size-4 shrink-0 rounded-full ${post.color}`} aria-hidden />
+        <span className={`size-4 shrink-0 rounded-full ${post ? POST_COLOR[post] : "bg-ink-4"}`} aria-hidden />
         <div className="min-w-0">
           <p className="truncate text-[13px] font-semibold text-ink-4">
             {user.name}
           </p>
-          <p className="display-font text-[24px] leading-none">{post.name}</p>
+          <p className="display-font text-[24px] leading-none">{post ? POST_TEXT[post].name : "Elegí tu puesto"}</p>
         </div>
         {r.active ? null : (
           <button
@@ -115,7 +112,8 @@ function ReportingView({
         <ActiveReporting r={r} now={now} />
       ) : (
         <div className="my-auto">
-          <p className="text-[17px] leading-snug text-paper">{post.help}</p>
+          {access.kind === "choose" ? <PostPicker chosen={chosen} onChoose={setChosen} /> : null}
+          {post ? <p className="text-[17px] leading-snug text-paper">{POST_TEXT[post].help}</p> : null}
           <ul className="mt-4 space-y-2 text-[15px] leading-snug text-ink-4">
             <li>· Dejá esta pantalla abierta todo el recorrido. Tu ubicación sale sola.</li>
             <li>· Si el desfile se para o arranca, tocá «Estoy aquí».</li>
@@ -131,13 +129,37 @@ function ReportingView({
           <button
             type="button"
             onClick={r.start}
-            className="mt-8 w-full rounded-full bg-ok py-5 text-xl font-extrabold text-white active:opacity-90"
+            disabled={post === null}
+            className="mt-8 w-full rounded-full bg-ok py-5 text-xl font-extrabold text-white active:opacity-90 disabled:opacity-40"
           >
             Empezar a reportar
           </button>
         </div>
       )}
     </>
+  );
+}
+
+function PostPicker({ chosen, onChoose }: { chosen: Post | null; onChoose: (post: Post) => void }) {
+  return (
+    <fieldset className="mb-5">
+      <legend className="text-[15px] font-bold text-paper">¿Qué parte del desfile vas a reportar?</legend>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {POSTS.map((p) => (
+          <label
+            key={p}
+            className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 py-4 text-[15px] font-extrabold has-focus-visible:outline-2 ${
+              chosen === p ? "border-paper bg-paper text-ink" : "border-ink-2 text-paper"
+            }`}
+          >
+            <input type="radio" name="post" checked={chosen === p} onChange={() => onChoose(p)} className="sr-only" />
+            <span className={`size-3 rounded-full ${POST_COLOR[p]}`} aria-hidden />
+            {POST_TEXT[p].name}
+          </label>
+        ))}
+      </div>
+      <p className="mt-3 rounded-2xl bg-[#3a2a10] px-4 py-3 text-[14px] font-semibold text-middle">{CHOOSE_WARNING}</p>
+    </fieldset>
   );
 }
 
@@ -195,7 +217,7 @@ function ActiveReporting({ r, now }: { r: Reporting; now: number }) {
           </div>
           <div>
             <dt className="text-ink-4">Por mandar</dt>
-            <dd className="font-bold">{r.pending === 0 ? "none" : `${r.pending} puntos`}</dd>
+            <dd className="font-bold">{r.pending === 0 ? "nada" : `${r.pending} puntos`}</dd>
           </div>
         </dl>
         {reference ? (
