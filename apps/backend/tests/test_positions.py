@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.domain.course import Course
-from app.domain.positions import MAX_BATCH, BatchError, validate_batch
+from app.domain.positions import MAX_BATCH, STORE_REVIEW_EMAIL, BatchError, validate_batch
 from app.repositories.parades import ParadeNotFound, ParadesMemory
 from app.repositories.state import StateMemory
 from app.repositories.users import UsersMemory
@@ -307,6 +307,39 @@ async def test_positions_ok(
     assert live.positions["middle"].course_m == pytest.approx(1200, abs=0.5)
     # And the public schedule shows it started, without waiting for the 2 s list.
     assert client.get("/api/schedule").json()["parades"][0]["state"] == "in_progress"
+
+
+async def test_a_reporter_far_from_the_course_does_not_start_the_parade(
+    client: TestClient, parades: ParadesMemory, make_user: MakeUser
+) -> None:
+    await add_parade(parades)
+    reporter = await make_user("reporter", post="head")
+
+    # Bogotá.
+    response = client.post(
+        "/api/positions", json={"lat": 4.65, "lng": -74.08}, headers=auth(reporter)
+    )
+
+    body = response.json()
+    assert (response.status_code, body["saved"], body["discarded"]) == (200, 0, 1)
+    parade = await parades.by_id("d6-1")
+    assert parade is not None and parade.state == "scheduled"
+
+
+async def test_the_stores_reviewer_never_moves_the_parade(
+    client: TestClient, parades: ParadesMemory, make_user: MakeUser
+) -> None:
+    await add_parade(parades)
+    reviewer = await make_user("reporter", post="head", email=STORE_REVIEW_EMAIL)
+
+    response = client.post(
+        "/api/positions", json={"waypointId": "w-cristorey"}, headers=auth(reviewer)
+    )
+
+    body = response.json()
+    assert (response.status_code, body["saved"], body["waiting"]) == (200, 0, False)
+    parade = await parades.by_id("d6-1")
+    assert parade is not None and parade.state == "scheduled"
 
 
 async def test_positions_batch_ok(

@@ -3,7 +3,7 @@ from typing import Annotated, cast
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
-from app.domain.positions import HANDOVER, BatchError, validate_batch
+from app.domain.positions import HANDOVER, STORE_REVIEW_EMAIL, BatchError, validate_batch
 from app.permissions import Permission, permissions_for
 from app.push import NotifyNearbyDep
 from app.repositories.courses import CoursesRepoDep, course_of
@@ -73,6 +73,11 @@ async def receive_positions(
         )
     except BatchError as error:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+
+    if user.email.lower() == STORE_REVIEW_EMAIL:
+        return PositionsResult(
+            saved=0, discarded=discarded + len(entries), waiting=False, server_ts=to_ms(now)
+        )
 
     # Handover: while another reporter of the same post keeps sending, this
     # one is the backup and their points do not go in. Two phones on the same

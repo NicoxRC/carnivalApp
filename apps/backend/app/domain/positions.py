@@ -23,6 +23,14 @@ MAX_AGE = timedelta(hours=1)
 # With a GPS worse than this the point may land blocks away from the course
 # and the head would "jump" on the map.
 MAX_ACCURACY_M = 150
+# Further than this from the course nobody is walking with the parade: a team
+# user trying the app from another city would start it and move it for everyone.
+MAX_OFFSET_M = 2_000
+
+# The team user given to the app stores' reviewers. They can use the whole
+# report screen, but what they send is never stored: a waypoint marked from
+# another country would start the real parade.
+STORE_REVIEW_EMAIL = "app-review@onde-app.com"
 
 # While the holder of a post keeps sending, another reporter of that post is
 # ignored; if the holder goes silent longer than this, the next one takes over.
@@ -100,13 +108,18 @@ def validate_batch(
             discarded += 1
             continue
 
+        projection = course.course_metres(lat, lng)
+        if projection.offset_m > MAX_OFFSET_M:
+            discarded += 1
+            continue
+
         entries.append(
             PositionEntry(
                 parade_id=parade_id,
                 post=post,
                 lat=lat,
                 lng=lng,
-                course_m=course.course_metres(lat, lng).metres,
+                course_m=projection.metres,
                 accuracy_m=accuracy_m,
                 ts=ts,
             )
