@@ -169,10 +169,6 @@ export function TodayScreen() {
         <>
           <CurrentParade parade={current} schedule={schedule} t={t} />
 
-          <Text style={{ fontFamily: fonts.bold, fontSize: 11, lineHeight: 15, color: colors.warnText, backgroundColor: colors.paper, padding: 8, borderRadius: 10, overflow: "hidden" }}>
-            {t("today.sample")}
-          </Text>
-
           {day && day !== schedule.today && <Text style={{ ...type.headline, fontSize: 14 }}>{t("today.next", { date: dateParts(day).long })}</Text>}
           {otherParades.map((p) => (
             <View key={p.id} style={card({ flexDirection: "row", alignItems: "center", gap: 14, borderColor: colors.line })}>

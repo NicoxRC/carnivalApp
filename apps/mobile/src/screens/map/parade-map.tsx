@@ -33,7 +33,7 @@ const EASE_MS = 600;
 const CLOSE_ZOOM = 15.5;
 
 export type Framing =
-  | { mode: "all" | "me" | "head"; nonce: number }
+  | { mode: "all" | "me"; nonce: number }
   | { mode: "point"; lat: number; lng: number; nonce: number };
 
 interface Props {
@@ -119,8 +119,6 @@ export function ParadeMap({
     if (framing.mode === "all") c.fitBounds(courseBounds(course), { padding: PADDING, duration: EASE_MS });
     else if (framing.mode === "me" && location)
       c.easeTo({ center: [location.lng, location.lat], zoom: CLOSE_ZOOM, duration: EASE_MS });
-    else if (framing.mode === "head" && head)
-      c.easeTo({ center: [head.lng, head.lat], zoom: CLOSE_ZOOM, duration: EASE_MS });
     else if (framing.mode === "point")
       c.easeTo({ center: [framing.lng, framing.lat], zoom: 16, duration: EASE_MS });
     // Only a new framing moves the camera, not every new position.

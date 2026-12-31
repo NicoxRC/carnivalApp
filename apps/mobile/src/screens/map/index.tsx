@@ -2,6 +2,7 @@ import type { StyleSpecification } from "@maplibre/maplibre-react-native";
 import { isRunningInExpoGo } from "expo";
 import { isService } from "@onde/core/businesses";
 import { describePosition, MAX_USER_OFFSET_M } from "@onde/core/course";
+import { isLive, paradeDestination } from "@onde/core/directions";
 import { computeEta, type Eta } from "@onde/core/eta";
 import { haversineDistance } from "@onde/core/geo";
 import { useEffect, useMemo, useState } from "react";
@@ -17,6 +18,7 @@ import { useParadeState } from "@/hooks/use-parade-state";
 import { useProximityAlert } from "@/hooks/use-proximity-alert";
 import { useUserLocation } from "@/hooks/use-user-location";
 import { useLanguage } from "@/i18n";
+import { openWalkingDirections } from "@/map/directions";
 import { prepareMapFiles } from "@/map/files";
 import { mapStyle } from "@/map/style";
 import { colors, fonts, mapColors, radius, spacing, type } from "@/theme";
@@ -71,7 +73,6 @@ export function MapScreen() {
   const [framing, setFraming] = useState<Framing | null>(null);
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showProvisional, setShowProvisional] = useState(false);
   const [etaOpen, setEtaOpen] = useState(false);
   const businesses = useBusinesses(true);
 
@@ -117,7 +118,7 @@ export function MapScreen() {
       return next;
     });
 
-  const reframe = (mode: "all" | "me" | "head") => setFraming({ mode, nonce: Date.now() });
+  const centreOnMe = () => setFraming({ mode: "me", nonce: Date.now() });
   const goTo = (lat: number, lng: number) => setFraming({ mode: "point", lat, lng, nonce: Date.now() });
 
   if (!course || (ParadeMap && !style && !mapFailed)) {
@@ -125,7 +126,7 @@ export function MapScreen() {
   }
 
   // The dot is for "the parade is moving", not for "the parade is on the calendar".
-  const live = state?.state === "in_progress" && Boolean(state.positions.head);
+  const live = isLive(state);
   const locationMessage =
     permission === "denied" ? t("map.locationDenied") : permission === "error" ? t("map.locationError") : null;
 
@@ -163,16 +164,6 @@ export function MapScreen() {
               <Text numberOfLines={1} style={styles.parade}>
                 {state?.name ?? "Onde"}
               </Text>
-              {!course.official && (
-                <Text
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: showProvisional }}
-                  onPress={() => setShowProvisional((v) => !v)}
-                  style={styles.provisionalTag}
-                >
-                  {t("map.provisionalTag")}
-                </Text>
-              )}
             </View>
             {live && <View accessibilityRole="image" accessibilityLabel={t("map.live")} style={styles.live} />}
           </View>
@@ -184,34 +175,33 @@ export function MapScreen() {
             <Text style={styles.menuText}>{t("map.menu")}</Text>
           </Pressable>
         </View>
-        {showProvisional && !course.official && <Text style={styles.provisional}>{t("map.provisional")}</Text>}
       </SafeAreaView>
 
       <View style={styles.bottom} pointerEvents="box-none">
         <View style={styles.floating} pointerEvents="box-none">
           <Pill
             title={t("map.takeMe")}
-            onPress={() => reframe("head")}
+            onPress={() => void openWalkingDirections(paradeDestination(course, state))}
             icon={
               <Svg width={15} height={15} viewBox="0 0 24 24">
                 <Path d="M6 3l12 9-12 9z" fill={mapColors.head} />
               </Svg>
             }
           />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={location ? t("map.center") : t("map.useLocation")}
-            onPress={() => (location ? reframe("me") : request())}
-            style={({ pressed }) => [styles.round, pressed && styles.pressed]}
-          >
-            <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={mapColors.user} strokeWidth={2} strokeLinecap="round">
-              <Circle cx={12} cy={12} r={4} />
-              <Line x1={12} y1={2} x2={12} y2={5} />
-              <Line x1={12} y1={19} x2={12} y2={22} />
-              <Line x1={2} y1={12} x2={5} y2={12} />
-              <Line x1={19} y1={12} x2={22} y2={12} />
-            </Svg>
-          </Pressable>
+          <Pill
+            title={t("map.findMe")}
+            variant="secondary"
+            onPress={() => (location ? centreOnMe() : request())}
+            icon={
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={mapColors.user} strokeWidth={2} strokeLinecap="round">
+                <Circle cx={12} cy={12} r={4} />
+                <Line x1={12} y1={2} x2={12} y2={5} />
+                <Line x1={12} y1={19} x2={12} y2={22} />
+                <Line x1={2} y1={12} x2={5} y2={12} />
+                <Line x1={19} y1={12} x2={22} y2={12} />
+              </Svg>
+            }
+          />
         </View>
 
         {showCrowd && (
@@ -319,33 +309,12 @@ const styles = StyleSheet.create({
   title: { flex: 1, height: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, gap: 10 },
   titleText: { flex: 1 },
   parade: { fontFamily: fonts.black, fontSize: 15, color: colors.ink },
-  provisionalTag: { fontFamily: fonts.bold, fontSize: 11, color: colors.warnText, marginTop: 2 },
   live: { width: 10, height: 10, borderRadius: radius.full, backgroundColor: colors.ok },
   menuButton: { height: 52, justifyContent: "center", paddingHorizontal: spacing.md, backgroundColor: colors.ink },
   menuText: { fontFamily: fonts.extraBold, fontSize: 14, color: colors.paper },
   pressed: { opacity: 0.8 },
-  provisional: {
-    ...type.caption,
-    fontFamily: fonts.bold,
-    color: colors.warnText,
-    backgroundColor: "rgba(255,255,255,0.95)",
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    overflow: "hidden",
-  },
   bottom: { position: "absolute", left: 0, right: 0, bottom: 0, gap: spacing.sm },
   floating: { alignItems: "flex-start", gap: 10, paddingHorizontal: 14 },
-  round: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: colors.line2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   inset: { marginHorizontal: 14 },
   notice: {
     ...type.caption,

@@ -149,10 +149,6 @@ export function ParadesScreen() {
           </ScrollView>
 
           <View style={{ paddingHorizontal: spacing.md, gap: 12 }}>
-            <Text style={{ fontFamily: fonts.bold, fontSize: 11, lineHeight: 15, color: colors.warnText, backgroundColor: colors.paper, padding: 8, borderRadius: 10, overflow: "hidden" }}>
-              {t("parades.sample")}
-            </Text>
-
             {rows.length === 0 && <Text style={type.caption}>{t("parades.empty")}</Text>}
             {rows.map((row) => (
               <View
