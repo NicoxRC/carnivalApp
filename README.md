@@ -74,9 +74,9 @@ they are. The backend's decisions are in `docs/backend/ARCHITECTURE.md`.
 
 ## Changing the course
 
-⚠️ **The route that ships is NOT the official course.** It is an approximate polyline over
+⚠️ **The course in the repo is NOT the official one.** It is an approximate polyline over
 Pasto, drawn by hand to be able to develop. The streets the waypoints name are indicative,
-not verified. The app warns about it on screen while that is so.
+not verified. The courses people see are the ones loaded in production.
 
 Courses live in the backend: each parade walks its own, and the web reads the current
 parade's from `GET /api/course`. The sample one that `just seed` loads is
@@ -85,7 +85,7 @@ parade's from `GET /api/course`. The sample one that `just seed` loads is
 - `geojson.geometry.coordinates`: the route as `[lng, lat]` (in that order!), from the
   starting point to the finish.
 - `waypoints`: reference names with their coordinate.
-- `official: true` when it really is: that turns off the yellow warning.
+- `official: true` when it really is. Only the admin panel shows it.
 
 After changing it, `npm run seed:export` (from `apps/web/`) writes `projections.json`, the
 fixture that checks the backend and turf measure the same.
@@ -504,6 +504,7 @@ packages/
     src/
       course.ts               1D projection (Turf)
       eta.ts                  speed, ranges, stops, no signal
+      directions.ts           where "take me to the parade" goes, and its link
       dates.ts                dates in Pasto time
       i18n-texts.ts           Spanish and English
       api/                    the backend's contract: response checks

@@ -1,5 +1,9 @@
+import { pointAtMetre } from "@onde/core/course";
+import { walkingDirectionsUrl } from "@onde/core/directions";
 import { SAMPLE_COURSE } from "@onde/core/test/course";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import * as Location from "expo-location";
+import { Linking } from "react-native";
 
 import { resetCourse } from "@/hooks/use-course";
 import { setLanguage } from "@/i18n";
@@ -34,9 +38,9 @@ const TASCA = {
   visible: true,
 };
 
-function backend() {
+function backend(state: unknown = paradeAt(SAMPLE_COURSE, 400)) {
   return mockFetch((path) => {
-    if (path === "/api/state") return json(paradeAt(SAMPLE_COURSE, 400));
+    if (path === "/api/state") return json(state);
     if (path === "/api/course") return json(SAMPLE_COURSE_API);
     if (path === "/api/businesses") return json({ businesses: [TASCA] });
     return json({ ok: true });
@@ -82,6 +86,39 @@ describe("MapScreen", () => {
 
     await fireEvent.press(await screen.findByRole("button", { name: "Marcar en el mapa" }));
     expect(screen.getByText(/Tocá en el mapa dónde vas a esperar el desfile/)).toBeOnTheScreen();
+  });
+
+  it.each([
+    ["the head while the parade is live", {}, 400],
+    ["the start of the course when it is not", { state: "scheduled", positions: {} }, 0],
+  ])("opens walking directions to %s", async (_, changes, metres) => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue();
+    jest.spyOn(Linking, "canOpenURL").mockResolvedValue(false);
+    backend({ ...paradeAt(SAMPLE_COURSE, 400), ...changes });
+    await render(<MapScreen />);
+    await screen.findByText("Desfile de Colonias");
+
+    await fireEvent.press(screen.getByRole("button", { name: "Llevame al desfile" }));
+    // Jest runs as an iPhone, here without Google Maps.
+    await waitFor(() =>
+      expect(openURL).toHaveBeenCalledWith(walkingDirectionsUrl(pointAtMetre(SAMPLE_COURSE, metres), "apple")),
+    );
+  });
+
+  it("asks for the location with 'find me'", async () => {
+    backend();
+    await render(<MapScreen />);
+
+    await fireEvent.press(await screen.findByRole("button", { name: "Encontrarme" }));
+    await waitFor(() => expect(Location.requestForegroundPermissionsAsync).toHaveBeenCalledTimes(1));
+  });
+
+  it("does not call the course provisional", async () => {
+    backend();
+    await render(<MapScreen />);
+
+    expect(await screen.findByText("Desfile de Colonias")).toBeOnTheScreen();
+    expect(screen.queryByText(/provisional/i)).toBeNull();
   });
 
   it("offers to retry when the course cannot be read", async () => {

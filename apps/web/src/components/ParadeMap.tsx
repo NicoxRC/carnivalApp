@@ -36,7 +36,7 @@ export interface MapPoint {
 }
 
 export type Framing =
-  | { mode: "all" | "me" | "head"; nonce: number }
+  | { mode: "all" | "me"; nonce: number }
   | { mode: "point"; lat: number; lng: number; nonce: number };
 
 interface Props {
@@ -443,11 +443,6 @@ export default function ParadeMap({
     }
     if (framing.mode === "me" && location) {
       m.easeTo({ center: [location.lng, location.lat], zoom: 15.5, duration: 600 });
-      return;
-    }
-    if (framing.mode === "head" && state?.positions.head) {
-      const c = state.positions.head;
-      m.easeTo({ center: [c.lng, c.lat], zoom: 15.5, duration: 600 });
       return;
     }
     if (framing.mode === "point") {

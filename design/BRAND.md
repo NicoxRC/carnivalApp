@@ -100,5 +100,4 @@ tight tracking (`.display-font`); text and buttons in 400–800.
   mark or its star: they are theirs.
 - Do not copy or trace the Carnival's character illustrations: they have an author and
   rights. Our pieces use our own abstract shapes.
-- The app's texts already say the course and the schedule are samples, not official. In
-  stores and social media, say the app is independent.
+- In stores and social media, say the app is independent.

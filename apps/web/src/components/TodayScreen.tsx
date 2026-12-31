@@ -198,10 +198,6 @@ export function TodayScreen() {
             </button>
           )}
 
-          <p className="rounded-xl bg-paper px-3 py-2 text-[11px] leading-snug font-semibold text-warn-text lg:col-span-2">
-            {t("today.sample")}
-          </p>
-
           {featured && (
             <Link
               href="/"

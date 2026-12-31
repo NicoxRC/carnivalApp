@@ -12,10 +12,12 @@ import { MapMenu, type MenuLayer } from "@/components/MapMenu";
 import { Onboarding } from "@/components/Onboarding";
 import type { Framing, MapPoint } from "@/components/ParadeMap";
 import { PointCard } from "@/components/PointCard";
+import { TakeMeButton } from "@/components/TakeMeButton";
 import { savePreferences } from "@/lib/account";
 import type { Account, Preferences } from "@onde/core/api/accounts";
 import { isService, offerActive } from "@onde/core/businesses";
 import { LEVEL_COLOR, BIN_M, MIN_USERS_GLOBAL } from "@onde/core/density";
+import { isLive, paradeDestination } from "@onde/core/directions";
 import { computeEta } from "@onde/core/eta";
 import { haversineDistance } from "@onde/core/geo";
 import { useAccount } from "@/lib/hooks/useAccount";
@@ -87,7 +89,6 @@ export function MapScreen() {
   const [sharedMeetingM, setSharedMeetingM] = useState<number | null>(null);
   const [offerDismissed, setOfferDismissed] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [showProvisional, setShowProvisional] = useState(false);
   const [etaOpen, setEtaOpen] = useState(false);
   const businesses = useBusinesses(true);
   const schedule = useSchedule();
@@ -303,7 +304,7 @@ export function MapScreen() {
     if (offerId) countMetric(offerId, "offer");
   }, [offerId]);
 
-  const reframe = (mode: "all" | "me" | "head") => setFraming({ mode, nonce: Date.now() });
+  const centreOnMe = () => setFraming({ mode: "me", nonce: Date.now() });
   const goTo = (lat: number, lng: number) => setFraming({ mode: "point", lat, lng, nonce: Date.now() });
 
   if (homeSeen === null || account.state === "loading") return <div className="fixed inset-0 z-50 bg-brand" />;
@@ -368,7 +369,7 @@ export function MapScreen() {
     active: layers.has(c.id),
   }));
   // The dot is for "the parade is moving", not for "the parade is on the calendar".
-  const live = state?.state === "in_progress" && Boolean(state.positions.head);
+  const live = isLive(state);
   const card = "pointer-events-auto mx-auto max-w-lg lg:mx-0 lg:max-w-[420px]";
 
   return (
@@ -397,20 +398,6 @@ export function MapScreen() {
             <AppIcon size={26} className="shrink-0" />
             <div className="min-w-0 flex-1 leading-tight">
               <h1 className="display-font truncate text-[15px] text-ink">{state?.name ?? "Onde"}</h1>
-              {!course.official && (
-                <button
-                  type="button"
-                  aria-expanded={showProvisional}
-                  onClick={() => setShowProvisional((v) => !v)}
-                  className="mt-0.5 flex items-center gap-1 text-[10.5px] font-bold text-warn-text"
-                >
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden>
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="M12 11v6M12 7.5v.5" />
-                  </svg>
-                  {t("map.provisionalTag")}
-                </button>
-              )}
             </div>
             {live && <span role="img" aria-label={t("map.live")} title={t("map.live")} className="heartbeat size-2.5 shrink-0 rounded-full bg-ok" />}
           </div>
@@ -467,14 +454,6 @@ export function MapScreen() {
         </>
       )}
 
-      {showProvisional && !course.official && (
-        <div className="pointer-events-none relative z-10 mt-1.5 px-3.5">
-          <p className="pointer-events-auto mx-auto max-w-lg rounded-xl bg-white/95 px-3 py-2 text-[12px] font-semibold text-warn-text shadow-sm lg:mx-0 lg:max-w-md">
-            {t("map.provisional")}
-          </p>
-        </div>
-      )}
-
       {state && state.announcements.length > 0 && (
         <div className="pointer-events-none relative z-10 mt-2 px-3.5">
           <div className="pointer-events-auto mx-auto max-w-lg lg:mx-0 lg:max-w-md">
@@ -494,22 +473,12 @@ export function MapScreen() {
 
       <div className="pointer-events-none relative z-10 mt-auto flex items-end justify-between gap-2 px-3.5 pb-2.5 lg:justify-end lg:gap-3 lg:pb-5">
         <div className="flex flex-col items-start gap-2.5">
-          <button
-            type="button"
-            onClick={() => reframe("head")}
-            className="pointer-events-auto flex h-11 items-center gap-2 rounded-[22px] bg-ink px-4 text-sm font-bold text-paper shadow-[0_6px_16px_-4px_rgba(0,0,0,0.4)] active:opacity-90"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="var(--color-head)" aria-hidden>
-              <path d="M6 3l12 9-12 9z" />
-            </svg>
-            {t("map.takeMe")}
-          </button>
+          <TakeMeButton to={paradeDestination(course, state)} />
 
           <button
             type="button"
-            onClick={() => (location ? reframe("me") : request())}
-            aria-label={location ? t("map.center") : t("map.useLocation")}
-            className="pointer-events-auto grid size-11 place-items-center rounded-full border-[1.5px] border-line-2 bg-white shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] active:bg-paper-2"
+            onClick={() => (location ? centreOnMe() : request())}
+            className="pointer-events-auto flex h-11 items-center gap-2 rounded-[22px] border-[1.5px] border-line-2 bg-white px-4 text-sm font-bold text-ink shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] active:bg-paper-2"
           >
             <svg
               width="20"
@@ -527,6 +496,7 @@ export function MapScreen() {
               <line x1="2" y1="12" x2="5" y2="12" />
               <line x1="19" y1="12" x2="22" y2="12" />
             </svg>
+            {t("map.findMe")}
           </button>
         </div>
 

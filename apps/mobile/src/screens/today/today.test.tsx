@@ -33,13 +33,13 @@ describe("TodayScreen", () => {
     expect(router.navigate).toHaveBeenCalledWith("/");
   });
 
-  it("lists today's events and says the schedule is a sample", async () => {
+  it("lists today's events, without calling the schedule a sample", async () => {
     backend();
     await render(<TodayScreen />);
 
     expect(await screen.findByText("Concierto en la Plaza")).toBeOnTheScreen();
     expect(screen.getByText("Plaza de Nariño")).toBeOnTheScreen();
-    expect(screen.getByText(/Programación de ejemplo, no oficial/)).toBeOnTheScreen();
+    expect(screen.queryByText(/ejemplo/i)).toBeNull();
     // Tomorrow's event is not today's.
     expect(screen.queryByText("Taller de máscaras")).toBeNull();
   });

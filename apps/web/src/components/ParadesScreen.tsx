@@ -93,10 +93,6 @@ export function ParadesScreen() {
           })}
         </div>
 
-        <p className="mx-4 mt-3.5 rounded-xl bg-paper px-3 py-2 text-[11px] leading-snug font-semibold text-warn-text lg:mx-6">
-          {t("parades.sample")}
-        </p>
-
         <div className="flex flex-col gap-3 px-4 py-3.5 pb-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:px-6">
           {schedule && rows.length === 0 && (
             <p className="text-[14px] text-ink-3">{t("parades.empty")}</p>
