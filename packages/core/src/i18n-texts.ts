@@ -1,3 +1,5 @@
+import { SUPPORT_EMAIL } from "./contact";
+
 export type Language = "es" | "en";
 
 const TEXTS = {
@@ -378,10 +380,6 @@ const TEXTS = {
   "ann.label": { es: "Mensajes del equipo", en: "Messages from the team" },
 
   "privacy.title": { es: "Qué datos usa la app", en: "What data the app uses" },
-  "privacy.draft": {
-    es: "Borrador. Falta el nombre y el contacto del responsable, y la revisión legal. No es todavía la política oficial.",
-    en: "Draft. The name and contact of the person responsible, and the legal review, are still missing. This is not the official policy yet.",
-  },
   "privacy.intro": {
     es: "No hace falta una cuenta para usar la app: podés seguir como invitado y no te pide nombre, correo ni teléfono. Esto es todo lo que usa y para qué.",
     en: "You don't need an account to use the app: you can continue as a guest and it doesn't ask for your name, email or phone. This is everything it uses, and what for.",
@@ -425,6 +423,11 @@ const TEXTS = {
   "privacy.not.text": {
     es: "No usa publicidad personalizada ni rastreadores de terceros, y no vende ni comparte datos. Los comercios marcados como «Pauta» pagaron por aparecer destacados; no reciben datos tuyos.",
     en: "It uses no personalised advertising or third-party trackers, and it doesn't sell or share data. Businesses marked “Ad” paid to be featured; they receive no data about you.",
+  },
+  "privacy.contact.title": { es: "Quién responde por tus datos", en: "Who is responsible for your data" },
+  "privacy.contact.text": {
+    es: `Nicolas Rojas responde por los datos que usa Onde. Podés pedir que te mostremos los tuyos, que los corrijamos o los borremos, o retirar tu permiso, escribiendo a ${SUPPORT_EMAIL}. Si no quedás conforme con la respuesta, podés quejarte ante la Superintendencia de Industria y Comercio de Colombia. Última actualización: 30 de diciembre de 2026.`,
+    en: `Nicolas Rojas is responsible for the data Onde uses. You can ask to see yours, to have it corrected or deleted, or withdraw your permission, by writing to ${SUPPORT_EMAIL}. If you are not satisfied with the answer, you can complain to Colombia's Superintendencia de Industria y Comercio. Last updated: 30 December 2026.`,
   },
 } as const;
 

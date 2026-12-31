@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@onde/core/contact";
 import Link from "next/link";
 
 export const metadata = { title: "Qué datos usa la app · Onde" };
@@ -9,11 +10,6 @@ export default function Privacy() {
     <div className="flex-1 bg-paper-3">
       <article className="pt-safe mx-auto w-full max-w-2xl px-5 pb-12 lg:px-6 lg:pt-8">
         <h1 className="display-font text-[34px] leading-none text-ink">Qué datos usa la app</h1>
-        <p className="mt-3 rounded-xl bg-paper px-3 py-2 text-[12px] leading-snug font-semibold text-warn-text">
-          Borrador. Falta el nombre y el contacto del responsable, y la revisión legal. No es todavía
-          la política oficial.
-        </p>
-
         <p className={p}>
           No hace falta una cuenta para usar la app: podés seguir como invitado y no te pide nombre,
           correo ni teléfono. Esto es todo lo que usa y para qué.
@@ -87,6 +83,17 @@ export default function Privacy() {
         <p className={p}>
           No usa cookies de publicidad ni rastreadores de terceros, y no vende ni comparte datos. Los
           comercios marcados como «Pauta» pagaron por aparecer destacados; no reciben datos tuyos.
+        </p>
+
+        <h2 className={h2}>Quién responde por tus datos</h2>
+        <p className={p}>
+          Nicolas Rojas responde por los datos que usa Onde. Podés pedir que te mostremos los tuyos,
+          que los corrijamos o los borremos, o retirar tu permiso, escribiendo a{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="font-bold text-ink underline underline-offset-4">
+            {SUPPORT_EMAIL}
+          </a>
+          . Si no quedás conforme con la respuesta, podés quejarte ante la Superintendencia de
+          Industria y Comercio de Colombia. Última actualización: 30 de diciembre de 2026.
         </p>
 
         <p className="mt-8">

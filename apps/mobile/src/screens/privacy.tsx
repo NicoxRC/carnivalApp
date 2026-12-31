@@ -1,7 +1,7 @@
 import { ScrollView, Text, View } from "react-native";
 
 import { useLanguage, type TextKey } from "@/i18n";
-import { colors, fonts, spacing, type } from "@/theme";
+import { colors, spacing, type } from "@/theme";
 
 const SECTIONS: [TextKey, TextKey][] = [
   ["privacy.account.title", "privacy.account.text"],
@@ -12,6 +12,7 @@ const SECTIONS: [TextKey, TextKey][] = [
   ["privacy.phone.title", "privacy.phone.text"],
   ["privacy.team.title", "privacy.team.text"],
   ["privacy.not.title", "privacy.not.text"],
+  ["privacy.contact.title", "privacy.contact.text"],
 ];
 
 /** What data the app uses, and what for. Under a stack header, the header carries the title. */
@@ -28,9 +29,6 @@ export function PrivacyScreen({ showTitle = true }: { showTitle?: boolean }) {
           {t("privacy.title")}
         </Text>
       )}
-      <Text style={{ fontFamily: fonts.bold, fontSize: 12, lineHeight: 17, color: colors.warnText, backgroundColor: colors.paper, padding: 10, borderRadius: 10, overflow: "hidden" }}>
-        {t("privacy.draft")}
-      </Text>
       <Text style={{ ...type.body, color: colors.ink2 }}>{t("privacy.intro")}</Text>
       {SECTIONS.map(([title, text]) => (
         <View key={title} style={{ gap: 6 }}>

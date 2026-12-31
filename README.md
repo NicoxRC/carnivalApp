@@ -119,9 +119,8 @@ screen (iOS 16.4+). Without that there is the local notification, which only sou
 the app open. It has to be tested on a real iPhone, and a decision made on whether to ask
 people to install it.
 
-**5. The privacy policy.** `/privacy` describes exactly what the code does, but it is a
-**draft**: the data controller, a real contact and a lawyer's review against Colombia's Ley
-1581 de 2012 are missing.
+**5. The privacy policy.** `/privacy` describes exactly what the code does and says who
+answers for the data, but a lawyer's review against Colombia's Ley 1581 de 2012 is missing.
 
 **6. The pilot at another event.** An open-streets day, a procession, anything with a
 route. If December 31 fails, there is no second chance until the following year.
