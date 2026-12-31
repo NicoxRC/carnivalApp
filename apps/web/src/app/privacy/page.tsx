@@ -78,7 +78,8 @@ export default function Privacy() {
         <p className={p}>
           Las personas del equipo (reporteros, moderadores, administración) entran con un usuario. De
           ellas se guarda el nombre, el correo, su rol y, mientras caminan con el desfile, las
-          posiciones que reportan. La contraseña no se guarda: solo una huella que no se puede
+          posiciones que reportan. Su ubicación se lee solo desde que tocan «Empezar a reportar» hasta
+          que terminan; en la app del celular, también con la pantalla bloqueada. La contraseña no se guarda: solo una huella que no se puede
           revertir. La sesión dura un día y queda guardada en el celular hasta que salen.
         </p>
 

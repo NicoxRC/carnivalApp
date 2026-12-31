@@ -3,28 +3,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { parsePositionsResult } from "@onde/core/api/auth";
+import {
+  ACCEPTABLE_ACCURACY_M,
+  addToQueue,
+  MAX_QUEUE,
+  pointFromFix,
+  pointFromWaypoint,
+  positionsBody,
+  SEND_INTERVAL_MS,
+  withoutSent,
+  type Fix,
+  type GpsState,
+  type NetworkState,
+  type QueuedPoint,
+} from "@onde/core/reporting";
+import type { Post } from "@onde/core/types";
 import { ApiError } from "@/lib/api/client";
 import { authRequest } from "@/lib/session";
 
-export const SEND_INTERVAL_MS = 20_000;
-const STALE_FIX_MS = 60_000;
-const MAX_QUEUE = 200;
-export const ACCEPTABLE_ACCURACY_M = 100;
 const QUEUE_KEY = "sed:reporter:queue";
-
-export interface Fix {
-  lat: number;
-  lng: number;
-  accuracyM: number;
-  ts: number;
-}
-
-type QueuedPoint =
-  | { lat: number; lng: number; accuracyM: number; ts: number }
-  | { waypointId: string; ts: number };
-
-export type GpsState = "off" | "searching" | "ok" | "denied" | "error";
-export type NetworkState = "ok" | "no_signal" | "session_expired";
 
 export interface Reporting {
   active: boolean;
@@ -59,7 +56,8 @@ function saveQueue(queue: QueuedPoint[]) {
 type WakeLockSentinel = { release: () => Promise<void>; addEventListener: (e: "release", cb: () => void) => void };
 type WithWakeLock = Navigator & { wakeLock?: { request: (t: "screen") => Promise<WakeLockSentinel> } };
 
-export function useReporting(onSessionExpired: () => void): Reporting {
+/** `chosenPost` is only for who picks a post: a reporter's own is set by the backend. */
+export function useReporting(onSessionExpired: () => void, chosenPost: Post | null = null): Reporting {
   const [active, setActive] = useState(false);
   const [gps, setGps] = useState<GpsState>("off");
   const [fix, setFix] = useState<Fix | null>(null);
@@ -84,7 +82,7 @@ export function useReporting(onSessionExpired: () => void): Reporting {
   }, []);
 
   const enqueue = useCallback((p: QueuedPoint) => {
-    queue.current = [...queue.current, p].slice(-MAX_QUEUE);
+    queue.current = addToQueue(queue.current, p);
     saveQueue(queue.current);
     setPending(queue.current.length);
   }, []);
@@ -97,12 +95,12 @@ export function useReporting(onSessionExpired: () => void): Reporting {
       const r = await authRequest("/api/positions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(batch.map((p) => ({ ...p, ts: p.ts + clockOffsetMs.current }))),
+        body: positionsBody(batch, clockOffsetMs.current),
       });
       const res = parsePositionsResult(await r.json());
       clockOffsetMs.current = res.serverTs - Date.now();
       setOnHold(res.waiting);
-      queue.current = queue.current.slice(batch.length);
+      queue.current = withoutSent(queue.current, batch);
       saveQueue(queue.current);
       setPending(queue.current.length);
       setLastSentAt(Date.now());
@@ -114,7 +112,7 @@ export function useReporting(onSessionExpired: () => void): Reporting {
         return;
       }
       if (error instanceof ApiError && error.status === 400) {
-        queue.current = queue.current.slice(batch.length);
+        queue.current = withoutSent(queue.current, batch);
         saveQueue(queue.current);
         setPending(queue.current.length);
       }
@@ -125,11 +123,10 @@ export function useReporting(onSessionExpired: () => void): Reporting {
   }, []);
 
   const enqueueFix = useCallback((): boolean => {
-    const f = fixRef.current;
-    if (!f || Date.now() - f.ts > STALE_FIX_MS || f.accuracyM > ACCEPTABLE_ACCURACY_M) return false;
-    enqueue({ lat: f.lat, lng: f.lng, accuracyM: Math.round(f.accuracyM), ts: Date.now() });
-    return true;
-  }, [enqueue]);
+    const point = pointFromFix(fixRef.current, Date.now(), chosenPost);
+    if (point) enqueue(point);
+    return point !== null;
+  }, [enqueue, chosenPost]);
 
   const requestScreen = useCallback(async () => {
     const nav = navigator as WithWakeLock;
@@ -230,10 +227,10 @@ export function useReporting(onSessionExpired: () => void): Reporting {
 
   const markWaypoint = useCallback(
     (waypointId: string) => {
-      enqueue({ waypointId, ts: Date.now() });
+      enqueue(pointFromWaypoint(waypointId, Date.now(), chosenPost));
       void flushQueue();
     },
-    [enqueue, flushQueue],
+    [enqueue, flushQueue, chosenPost],
   );
 
   return {

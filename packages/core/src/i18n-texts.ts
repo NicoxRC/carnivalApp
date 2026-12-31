@@ -194,6 +194,8 @@ const TEXTS = {
   "menu.layers": { es: "Qué ver en el mapa", en: "What to show on the map" },
   "menu.language": { es: "Idioma", en: "Language" },
   "menu.privacy": { es: "Qué datos usa la app", en: "What data the app uses" },
+  "menu.team": { es: "Soy del equipo", en: "I'm on the team" },
+  "team.title": { es: "Reportar el desfile", en: "Report the parade" },
   "menu.account": { es: "Tu cuenta", en: "Your account" },
   "menu.guest": { es: "Estás como invitado", en: "You're a guest" },
   "menu.logIn": { es: "Entrar o crear cuenta", en: "Log in or create an account" },
@@ -423,8 +425,8 @@ const TEXTS = {
   },
   "privacy.team.title": { es: "El equipo", en: "The team" },
   "privacy.team.text": {
-    es: "Las personas del equipo (reporteros, moderadores, administración) entran con un usuario. De ellas se guarda el nombre, el correo, su rol y, mientras caminan con el desfile, las posiciones que reportan. La contraseña no se guarda: solo una huella que no se puede revertir.",
-    en: "The people on the team (reporters, moderators, admins) log in with a user. Their name, email and role are kept and, while they walk with the parade, the positions they report. The password is not kept: only a fingerprint that can't be reversed.",
+    es: "Las personas del equipo (reporteros, moderadores, administración) entran con un usuario. De ellas se guarda el nombre, el correo, su rol y, mientras caminan con el desfile, las posiciones que reportan. La app lee su ubicación solo desde que tocan «Empezar a reportar» hasta que terminan, también con la pantalla bloqueada, y el celular lo muestra mientras pasa. La contraseña no se guarda: solo una huella que no se puede revertir. La sesión dura un día y queda en el almacenamiento seguro del celular hasta que salen.",
+    en: "The people on the team (reporters, moderators, admins) log in with a user. Their name, email and role are kept and, while they walk with the parade, the positions they report. The app reads their location only from when they tap “Empezar a reportar” until they finish, also with the screen locked, and the phone shows it while it happens. The password is not kept: only a fingerprint that can't be reversed. The session lasts a day and stays in the phone's secure storage until they log out.",
   },
   "privacy.not.title": { es: "Lo que no hace", en: "What it doesn't do" },
   "privacy.not.text": {

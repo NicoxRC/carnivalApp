@@ -20,6 +20,7 @@ jest.mock("expo-sqlite/localStorage/install", () => {
 jest.mock("expo-secure-store", () => {
   const store = new Map();
   return {
+    AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 2,
     getItemAsync: jest.fn((k) => Promise.resolve(store.has(k) ? store.get(k) : null)),
     setItemAsync: jest.fn((k, v) => Promise.resolve(void store.set(k, String(v)))),
     deleteItemAsync: jest.fn((k) => Promise.resolve(void store.delete(k))),
@@ -34,8 +35,15 @@ jest.mock("expo-haptics", () => ({
 jest.mock("expo-location", () => ({
   requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ granted: false })),
   watchPositionAsync: jest.fn(() => Promise.resolve({ remove: jest.fn() })),
-  Accuracy: { High: 4 },
+  hasStartedLocationUpdatesAsync: jest.fn(() => Promise.resolve(false)),
+  startLocationUpdatesAsync: jest.fn(() => Promise.resolve()),
+  stopLocationUpdatesAsync: jest.fn(() => Promise.resolve()),
+  Accuracy: { High: 4, Highest: 5 },
+  ActivityType: { Fitness: 3 },
 }));
+
+// Background tasks: a test runs one by taking what was given to `defineTask`.
+jest.mock("expo-task-manager", () => ({ defineTask: jest.fn() }));
 
 // MapLibre: the map is a plain view and its markers are their children, so a
 // test can find a marker the way a person sees it.
